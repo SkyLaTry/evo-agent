@@ -259,6 +259,10 @@ test("Find highlights prompts and markdown, moves between matches, and clears on
         .map((run) => run.text)
         .join("")
         .replace(/^[┃\s]+/, "")
+        // Full-frame lines carry the sidebar on the same row; transcript
+        // content ends at the wide gap before it (strip the leading border
+        // first so indentation never cuts the line away).
+        .split(/\s{3,}/)[0]!
         .trim()
       const span = line.find((run) => run.text.toLowerCase() === word)
       // The Find field's own query is not a match.
@@ -294,7 +298,10 @@ test("Find highlights prompts and markdown, moves between matches, and clears on
   await app.waitFor(() => currentOn()[0] === "The Needle is in the code:")
   app.mockInput.pressEnter()
   await app.waitForFrame((frame) => frame.includes("Find · 3 of 5"))
-  await app.waitFor(() => currentOn()[0] === "const needle = 1")
+  // The code-block match repaints only after the scroll and the tree-sitter
+  // round trip settle; give the worker its beat before asserting.
+  await app.waitForVisualIdle({ quietFrames: 3 })
+  await app.waitFor(() => currentOn()[0] === "const needle = 1", { maxPasses: 300 })
   // The cell's text also appears in the code block above it.
   app.mockInput.pressEnter()
   await app.waitForFrame((frame) => frame.includes("Find · 4 of 5"))

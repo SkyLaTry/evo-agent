@@ -120,9 +120,16 @@ test("the composer frame follows the box style setting", async () => {
 
 function promptFrame(setup: Awaited<ReturnType<typeof mount>>, corner: string) {
   const lines = setup.captureSpans().lines.map((line) =>
-    line.spans.flatMap((span) =>
-      [...span.text].map((char) => ({ char, fg: span.fg, bg: span.bg })),
-    ),
+    line.spans.flatMap((span) => {
+      // Width-aware expansion: a double-width glyph occupies two cells but
+      // carries one character; the continuation cell must still count.
+      const chars = [...span.text]
+      return Array.from({ length: span.width }, (_, i) => ({
+        char: chars[i] ?? "",
+        fg: span.fg,
+        bg: span.bg,
+      }))
+    }),
   )
   const top = lines.findIndex((line) => line.some((cell) => cell.char === corner))
   const left = lines[top]!.findIndex((cell) => cell.char === corner)
@@ -176,7 +183,10 @@ test("rounded and normal composer heights match", async () => {
     const setup = await mount({ box })
     try {
       const lines = setup.captureSpans().lines.map((line) =>
-        line.spans.flatMap((span) => [...span.text].map((char) => ({ char, bg: span.bg }))),
+        line.spans.flatMap((span) => {
+          const chars = [...span.text]
+          return Array.from({ length: span.width }, (_, i) => ({ char: chars[i] ?? "", bg: span.bg }))
+        }),
       )
       if (box === "rounded") {
         const top = lines.findIndex((line) => line.some((cell) => cell.char === "╭"))
@@ -201,9 +211,14 @@ test("the normal composer mirrors the upstream rail layout", async () => {
   const setup = await mount({ box: "normal" })
   try {
     const lines = setup.captureSpans().lines.map((line) =>
-      line.spans.flatMap((span) =>
-        [...span.text].map((char) => ({ char, fg: span.fg, bg: span.bg })),
-      ),
+      line.spans.flatMap((span) => {
+        const chars = [...span.text]
+        return Array.from({ length: span.width }, (_, i) => ({
+          char: chars[i] ?? "",
+          fg: span.fg,
+          bg: span.bg,
+        }))
+      }),
     )
     const top = lines.findIndex((line) => line.some((cell) => cell.char === "┃"))
     const left = lines[top]!.findIndex((cell) => cell.char === "┃")

@@ -44,7 +44,10 @@ test("switching Home between worktrees loads the branch of each", async () => {
     await setup.waitForFrame((frame) => frame.includes(alpha) && frame.includes(beta))
     await setup.waitFor(() => setup.renderer.currentFocusedRenderable instanceof InputRenderable)
     await setup.mockInput.typeText(filter)
-    await setup.waitForFrame((frame) => !frame.includes(filter === "alpha" ? beta : alpha))
+    // Entries render as "path strategy"; the session bar behind the dialog
+    // shows "path:branch", so match the entry form (path + space) only.
+    const other = filter === "alpha" ? beta : alpha
+    await setup.waitForFrame((frame) => !frame.includes(`${other} `))
     setup.mockInput.pressEnter()
   }
 

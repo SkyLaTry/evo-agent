@@ -94,6 +94,9 @@ test("a call the user stopped shows its output once, clipped like a finished cal
       text
         .split("\n")
         .map((line) => line.trim().replace(/[│┃]/g, "").trim())
+        // Full-frame lines carry the sidebar on the same row; the transcript
+        // content ends at the wide gap before it.
+        .map((line) => line.split(/\s{3,}/)[0]!.trim())
         .filter((line) => /^step \d+$|earlier lines/.test(line))
     expect(tail(stopped)).toEqual(tail(completed))
     expect(tail(stopped)[0]).toMatch(/earlier lines/)

@@ -1789,6 +1789,9 @@ export function Prompt(props: PromptProps) {
       setStore("prompt", "text", input.plainText)
       syncExtmarksWithPromptParts()
     }
+    // A queued submit can land after unmount; the extmarks read below throws
+    // on a destroyed editor, and there is nothing left to submit into.
+    if (!input || input.isDestroyed) return false
     if (move.creating()) return false
     if (auto()?.visible) return false
     const trimmed = store.prompt.text.trim()

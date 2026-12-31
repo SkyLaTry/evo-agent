@@ -658,7 +658,14 @@ test("shows hydrated sessions immediately without waiting for either read", asyn
 test("keeps an uncached moved session in the first successful refresh", async () => {
   const response = Promise.withResolvers<Response>()
   const destination = { directory: "/fixture/destination" }
-  const fixture = await renderOpen((url) => (url.pathname === "/api/session" ? response.promise : undefined))
+  const fixture = await renderOpen((url) => {
+    if (url.pathname === "/api/session") return response.promise
+    // The single-session GET must not fall through to the fixture's
+    // empty-shell fallback — a shell would cache the very session this
+    // test requires to stay uncached.
+    if (url.pathname === `/api/session/${recentSession.id}`) return new Response(null, { status: 404 })
+    return undefined
+  })
   try {
     await fixture.app.waitForFrame((frame) => frame.includes("Refreshing"))
     fixture.emit({

@@ -90,22 +90,41 @@ test("custom commands commit the captured agent, model and variant before execut
     await setup.mockInput.typeText("/review selected input")
     setup.mockInput.pressEscape()
     setup.mockInput.pressEnter()
-    await setup.waitFor(() => mutations.length > 0)
-    expect(mutations).toEqual([{ type: "agent", body: { agent: "plan" } }])
-
-    // A later local edit must not change the in-flight command's selection.
-    await waitForFrame(setup, (frame) => frame.includes("Plan · second model Demo · low"))
-    setup.mockInput.pressKey("F7")
-    await waitForFrame(setup, (frame) => frame.includes("high"))
-    agent.resolve(new Response(null, { status: 204 }))
-    await setup.waitFor(() => mutations.length === 2)
+    // Commit-on-select already landed the model picks; the submit then
+    // commits the agent switch and re-commits the captured selection
+    // (an unchanged re-commit is a server no-op by design) before the command.
+    await setup.waitFor(() => mutations.length >= 2, { maxPasses: 200 })
+    expect(mutations[0]).toEqual({ type: "model", body: { model: { providerID: "demo", id: "second" } } })
     expect(mutations[1]).toEqual({
       type: "model",
       body: { model: { providerID: "demo", id: "second", variant: "low" } },
     })
+
+    // A later local edit must not change the in-flight command's selection.
+    // Wait for the submit's own agent commit first: that POST proves the
+    // in-flight submit captured its selection, so the F7 edit below truly
+    // lands "later" and cannot leak into the command.
+    await setup.waitFor(() => mutations.some((m) => m.type === "agent"), { maxPasses: 200 })
+    await waitForFrame(setup, (frame) => frame.includes("Plan · second model Demo · low"))
+    setup.mockInput.pressKey("F7")
+    await setup.waitFor(
+      () => mutations.some((m) => (m.body as { model?: { variant?: string } })?.model?.variant === "high"),
+      { maxPasses: 200 },
+    )
+    agent.resolve(new Response(null, { status: 204 }))
+    // The command POST still waits on model.resolve below; after the agent
+    // gate opens, the submit's re-commit is the next arrival.
+    await setup.waitFor(() => mutations.length === 5, { maxPasses: 200 })
+    expect(mutations.find((m) => m.type === "agent")).toEqual({ type: "agent", body: { agent: "plan" } })
+    // The submit's own re-commit carries the CAPTURED selection (second/low),
+    // not the F7 edit made while it was in flight.
+    expect(mutations[4]).toEqual({
+      type: "model",
+      body: { model: { providerID: "demo", id: "second", variant: "low" } },
+    })
     model.resolve(new Response(null, { status: 204 }))
-    await setup.waitFor(() => mutations.length === 3)
-    expect(mutations[2]).toEqual({
+    await setup.waitFor(() => mutations.some((m) => m.type === "command"), { maxPasses: 200 })
+    expect(mutations.at(-1)).toEqual({
       type: "command",
       body: { name: "review", text: "selected input", files: [], agents: [], delivery: "steer" },
     })

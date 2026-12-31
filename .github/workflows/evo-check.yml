@@ -1,0 +1,36 @@
+# EVO CI: upstream workflows trigger on `dev` and never see this branch.
+# Runs typecheck on the packages EVO touches. This file
+# exists so a push/PR on main gets a verdict.
+name: evo-check
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.4
+      - run: bun install --frozen-lockfile
+      - run: bun typecheck
+        working-directory: packages/core
+      - run: bun typecheck
+        working-directory: packages/tui
+      - run: bun typecheck
+        working-directory: packages/ai
+      # bun check -b follows imports into packages/tui and trips on its
+      # ambient declarations; tsc -b only follows project references.
+      - run: bun run typecheck:tsc
+        working-directory: packages/cli
+      - run: bun typecheck
+        working-directory: packages/schema

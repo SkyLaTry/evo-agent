@@ -415,7 +415,12 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
               : preferredSelection(model)
           setSessionDraft(sessionID, next)
           const agentID = agent.current()?.id
-          if (agentID) commitSelection(sessionID, next, agentID)
+          // An unchanged selection must not re-commit: it would spend a
+          // redundant switchModel round trip (e.g. the Go-upsell switch and
+          // the follow-up resend both land on the same model).
+          if (agentID && !(current && selectionKey(current) === selectionKey(next))) {
+            commitSelection(sessionID, next, agentID)
+          }
           return true
         }
         const current = agent.current()
@@ -465,6 +470,10 @@ export const { use: useLocal, provider: LocalProvider } = createSimpleContext({
         if (!agentID) return
         const draft = selectionState.selectionBySessionAgent[sessionID]?.[agentID]
         if (!draft) return
+        // A commit for this very selection is already in flight — the safety
+        // net must not duplicate it (e.g. Go-upsell switch + running resend).
+        const pending = pendingSelectionCommits.get(sessionID)
+        if (pending && pending.agentID === agentID && pending.selection === selectionKey(draft)) return
         const durable = durableSelection(sessionID)
         if (durable && selectionKey(durable) === selectionKey(draft)) return
         const cancel = trackSessionCommit(

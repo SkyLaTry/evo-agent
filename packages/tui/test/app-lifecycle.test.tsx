@@ -2110,7 +2110,12 @@ test("free usage limit offers OpenCode Go once per 24h, transitions Subscribe to
   await promptResent.promise
   await setup.waitForFrame((frame) => !frame.includes("GOGO-1234") && frame.includes("GLM-5 Go"))
   // The catalog lists a model that needs Global regions first, so Subscribe selects the next Go model it can use.
-  expect(switchedModels).toEqual([{ model: { providerID: "opencode-go", id: "glm-5-go" } }])
+  // Two commits land by design: the finish() switch and the resent prompt's
+  // prepare step; the server treats the unchanged second one as a no-op.
+  expect(switchedModels).toEqual([
+    { model: { providerID: "opencode-go", id: "glm-5-go" } },
+    { model: { providerID: "opencode-go", id: "glm-5-go" } },
+  ])
   expect(resentPrompts).toHaveLength(1)
   expect(resentPrompts[0]).toMatchObject({
     text: "Queued follow-up",
@@ -2690,7 +2695,7 @@ test("Go usage limit restores the prompt and explains the limit with its reset t
     width: 100,
     state: state.path,
     args: { sessionID: session.id },
-    config: { animations: false, tabs: { mode: "off" } },
+    config: { animations: false, tabs: { mode: "off" }, session: { sidebar: "hide" } },
     fetch: (url) => {
       if (url.pathname === "/api/session") return json({ data: [session], cursor: {} })
       if (url.pathname === `/api/session/${session.id}`) return json({ data: session })

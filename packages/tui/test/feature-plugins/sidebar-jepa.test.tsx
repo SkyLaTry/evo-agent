@@ -6,6 +6,8 @@ import { Jepa } from "@opencode/schema/jepa"
 import type { Context } from "@opencode/plugin/tui/context"
 import { SidebarJepa } from "../../src/feature-plugins/sidebar/jepa"
 import { ToastProvider } from "../../src/ui/toast"
+import { ConfigProvider } from "../../src/config"
+import { createTuiResolvedConfig } from "../fixture/tui-runtime"
 
 function contextFor(metadata: Record<string, unknown>) {
   const color = RGBA.fromInts(200, 200, 200)
@@ -66,9 +68,11 @@ test("JEPA section stays visible as the re-enable entry point in every mode", as
   ] as const) {
     const app = await testRender(
       () => (
-        <ToastProvider>
-          <SidebarJepa context={contextFor(metadata)} sessionID="ses_jepa" />
-        </ToastProvider>
+        <ConfigProvider config={createTuiResolvedConfig()}>
+          <ToastProvider>
+            <SidebarJepa context={contextFor(metadata)} sessionID="ses_jepa" />
+          </ToastProvider>
+        </ConfigProvider>
       ),
       { width: 60, height: 8 },
     )

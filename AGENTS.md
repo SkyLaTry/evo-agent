@@ -32,6 +32,13 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   providers is a one-time copy into `~/.config/evo`. The built-in
   `evo upgrade` targets the upstream OpenCode update API and does not know
   EVO channels — standalone updates go through the installers again.
+  Release integrity: every release carries `SHA256SUMS` (installers verify
+  it); `release-binaries.yml` also attaches GitHub build-provenance
+  attestations (releases built after 2027-01-01); `sign-assets.yml` (manual
+  dispatch per tag) adds Sigstore keyless signatures over the manifest +
+  installers + source tarball — verification commands and the SmartScreen
+  reality (Authenticode needs a purchased cert — owner decision):
+  `docs/EVO-SIGNING.md`.
 - Shell and PTY commands get EVO identity markers only: `EVO=1`,
   `AI_AGENT=evo` (forced, even from a parent shell that set another agent),
   `EVO_SESSION_ID`, and `EVO_TERMINAL=1` — set in

@@ -1,0 +1,100 @@
+name: sign-assets
+
+# Sigstore (keyless) signatures over the critical release assets, using this
+# repository's workflow identity via GitHub OIDC. Free, publicly verifiable
+# provenance for the exact shipped bytes (signatures land in the public
+# Rekor transparency log). This does NOT replace Windows Authenticode code
+# signing — see docs/EVO-SIGNING.md for what each mechanism does.
+#
+# Usage: Actions → sign-assets → Run workflow → tag (e.g. v2.6.9).
+# Signs: SHA256SUMS (the manifest covering every binary), install.ps1 and
+# install.sh (the one-liner entry points) and the source tarball. Bundles are
+# uploaded as <asset>.sigstore.json release assets.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to sign, e.g. v2.6.9"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  sign:
+    name: sign release assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="$INPUT_TAG"
+          case "$TAG" in
+            v*) ;;
+            ?*) TAG="v$TAG" ;;
+            *) echo "Pass a tag like v2.6.9" >&2; exit 1 ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Download release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p signed
+          gh release download "${{ steps.tag.outputs.tag }}" --repo "$GITHUB_REPOSITORY" \
+            -p SHA256SUMS -p install.ps1 -p install.sh -p '*-src.tar.gz' -D signed
+          ls -la signed
+
+      - name: Install cosign (pinned)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o cosign \
+            "https://github.com/sigstore/cosign/releases/download/v3.1.7/cosign-linux-amd64"
+          chmod +x cosign
+          ./cosign version
+
+      - name: Sign (keyless, GitHub OIDC identity)
+        working-directory: signed
+        run: |
+          set -euo pipefail
+          for f in SHA256SUMS install.ps1 install.sh *-src.tar.gz; do
+            [ -f "$f" ] || continue
+            ../cosign sign-blob --yes \
+              --oidc-provider github-actions \
+              --oidc-issuer https://token.actions.githubusercontent.com \
+              --bundle "${f}.sigstore.json" \
+              "$f"
+          done
+
+      - name: Upload signature bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release upload "${{ steps.tag.outputs.tag }}" --repo "$GITHUB_REPOSITORY" \
+            --clobber signed/*.sigstore.json
+
+      - name: Verification summary
+        run: |
+          {
+            echo "## Sigstore signatures uploaded"
+            echo
+            echo "Bundles: \`*.sigstore.json\` assets on \`${{ steps.tag.outputs.tag }}\`."
+            echo
+            echo "Verify with [cosign](https://github.com/sigstore/cosign):"
+            echo
+            echo '```sh'
+            echo 'cosign verify-blob --bundle SHA256SUMS.sigstore.json \'
+            echo '  --certificate-identity-regexp "https://github.com/SkyLaTry/evo-agent/" \'
+            echo '  --certificate-oidc-issuer https://token.actions.githubusercontent.com \'
+            echo '  SHA256SUMS'
+            echo 'sha256sum -c SHA256SUMS  # binaries + installers match the signed manifest'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

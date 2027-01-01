@@ -44,7 +44,8 @@ The installers verify the download against `SHA256SUMS`, install to
 `~/.local/bin/evo` (Windows: `%USERPROFILE%\.local\bin\evo.exe`) and add it
 to your PATH. Pin a version with `EVO_VERSION` / `$env:EVO_VERSION`. The
 Windows binary is not code-signed: on the first start SmartScreen may show
-"More info" → "Run anyway".
+"More info" → "Run anyway". Cryptographic provenance (Sigstore signatures,
+build attestations) and verification commands: `docs/EVO-SIGNING.md`.
 
 **From source (development).** Requirements: [Bun](https://bun.sh) 1.4.4+.
 

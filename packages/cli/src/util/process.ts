@@ -4,7 +4,9 @@ const entrypoint = process.argv[1] ? path.resolve(process.argv[1]) : undefined
 
 export function selfCommand() {
   const runtime = path.basename(process.execPath, path.extname(process.execPath)).toLowerCase()
-  if (runtime !== "bun" && runtime !== "node" && runtime !== "nodejs") return [process.execPath]
+  // Bun ships under versioned names too (bun-1.4.4, bun-canary) — match the family, not the exact
+  // name, or source runs drop the entrypoint and the spawned server gets "serve" as its script.
+  if (!/^bun(-|$)/.test(runtime) && runtime !== "node" && runtime !== "nodejs") return [process.execPath]
   if (!entrypoint) throw new Error("Failed to resolve CLI entrypoint")
   if (runtime === "node" || runtime === "nodejs") return [process.execPath, ...nodeFlags(), entrypoint]
   return [process.execPath, entrypoint]

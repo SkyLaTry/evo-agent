@@ -10,8 +10,8 @@ import { Flock } from "./flock.js"
 import { makeGlobalNode } from "./effect/app-node.js"
 
 // EVO is a separate product: its own XDG namespace, never OpenCode's.
-const app = "evo"
-const { data, cache, config, state, tmp } = roots(app)
+export const appName = "evo"
+const { data, cache, config, state, tmp } = roots(appName)
 
 const paths = {
   get home() {

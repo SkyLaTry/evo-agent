@@ -10,6 +10,7 @@ import { t } from "../i18n"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
 import type { RGBA } from "@opentui/core"
 import { DialogIntegration } from "./dialog-integration"
+import { DialogHfSearch } from "./dialog-hf-search"
 import {
   LOCAL_AI_MODELS,
   type DownloadHandle,
@@ -23,6 +24,7 @@ import {
   findYsrModelId,
   formatGb,
   hardwareVerdict,
+  partStem,
   readHardware,
   warmupYsrEngine,
   ysrModelsDir,
@@ -118,7 +120,7 @@ export function FirstLaunchModels(props: {
     void handle.promise.then(
       async () => {
         setDownloadState("done")
-        const stems = spec.parts.map((part) => part.url.split("/").pop()!.replace(/\.gguf$/i, ""))
+        const stems = spec.parts.map((part) => partStem(part.url))
         const id = await selectAndWarm(stems)
         if (id) {
           props.onDone({ choice: "local", modelId: id })
@@ -197,7 +199,14 @@ export function FirstLaunchModels(props: {
         run: () => startDownload(spec),
       }
     })
-    return [...fileChoices, ...curated, { label: t(lang(), "firstLaunch.back"), run: () => setStep("choose") }]
+    // The full Hugging Face catalog, one dialog layer above the gate: the
+    // gate's keymap pauses while the dialog stack is open.
+    const browse: Choice = {
+      label: t(lang(), "firstLaunch.local.browse"),
+      run: () =>
+        dialog.replace(() => <DialogHfSearch onBack={() => dialog.clear()} onClose={() => dialog.clear()} />),
+    }
+    return [...fileChoices, ...curated, browse, { label: t(lang(), "firstLaunch.back"), run: () => setStep("choose") }]
   }
 
   const downloadingChoices = (): Choice[] => {
@@ -357,11 +366,13 @@ export function FirstLaunchModels(props: {
           <box height={1} flexShrink={0} />
           <box flexDirection="column">
             <For each={LOCAL_AI_MODELS}>
-              {(spec) => (
-                <text fg={theme.text.muted} wrapMode="word">
-                  {t(lang(), spec.noteKey)}
-                </text>
-              )}
+              {(spec) =>
+                spec.noteKey && (
+                  <text fg={theme.text.muted} wrapMode="word">
+                    {t(lang(), spec.noteKey)}
+                  </text>
+                )
+              }
             </For>
           </box>
           <box height={1} flexShrink={0} />

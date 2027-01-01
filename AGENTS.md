@@ -14,10 +14,12 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   sidebar widget — owner preference 2026-12-28, first-run guidance lives in the
   splash + a first-launch local-model gate (no local models on the machine →
   free-online showcase / fully-local ladder — curated Bonsai, Muse Glimmer and
-  Qwen4 from their public HF sources with live hardware runnability badges and
-  GB sizes, streaming downloads into the YSR store that its catalog scan
+  Qwen4 from their original creators' public HF repos, pinned by exact size
+  and LFS sha256, with live hardware runnability badges and GB sizes,
+  streaming sha256-verified downloads into the YSR store that its catalog scan
   auto-registers, then select + engine warm-up — or a plain-language
-  online-vs-local explainer; `evo-models-gate` storage, skipped when models
+  online-vs-local explainer; the gate's local view also opens the picker's
+  Hugging Face search; `evo-models-gate` storage, skipped when models
   exist or `onboarding: false`) + the five-step onboarding flow and
   `session-empty.test.tsx` guards the absence; onboarding is skipped only when an integration is **explicitly
   connected** — auto-discovered models (a running Yodia Smart Router, LM
@@ -86,6 +88,22 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   and free lists, paste-discovered models, and the mini model panel),
   including grouped, favorite/recent and search rows, alongside free,
   favorite and current markers.
+- Model picker Hugging Face search (`/models` → `f3`, plus the first-launch
+  gate's local view → "Browse all Hugging Face models…"): any free GGUF model
+  from HF, listed with creator/repo, download count, exact size and a live
+  runnability badge (`packages/tui/src/util/huggingface.ts` +
+  `component/dialog-hf-search.tsx`). Only complete, LFS-backed `.gguf`
+  families are offered — split families group their parts (YSR registers a
+  family by its first part; an incomplete family can never load) and download
+  together. Download safety (`isTrustedModelUrl` + `partStem` in
+  `util/local-models.ts`, enforced on every download path incl. the JEPA
+  sidebar): HTTPS + Hugging Face-owned domains only (`huggingface.co` and
+  `hf.co`, incl. subdomains — HF resolve URLs redirect to their LFS/Xet CDNs,
+  and the redirect target is re-checked), `.gguf` only, destination =
+  basename sanitized to `[A-Za-z0-9._-]` (a repo path can never steer a write
+  outside the models directory), exact byte count and the file's LFS sha256
+  verified before the rename lands; cancelled or failed downloads never leave
+  a usable file.
 - A config provider lists only its pinned models until it declares `discovery`
   (the `magnitude` provider carries `{"format": "openrouter"}` for Magnitude's
   OpenRouter-shaped list): discovery then tracks the backend's list, so every

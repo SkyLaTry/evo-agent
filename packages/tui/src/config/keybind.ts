@@ -164,6 +164,8 @@ export const Definitions = {
 
   "stash.delete": keybind("ctrl+d", "Delete stash entry"),
   "model.dialog.provider": keybind("ctrl+a", "Open provider list from model dialog"),
+  "model.dialog.hfSearch": keybind("f3", "Search Hugging Face models from model dialog"),
+  "model.dialog.hfBack": keybind("f4", "Back in the Hugging Face search"),
   "model.dialog.favorite": keybind("ctrl+f", "Toggle model favorite status"),
   "model.dialog.subagent": keybind("ctrl+s", "Choose the subagent model"),
   // Retain the shipped configuration name; usage moved from the model dialog to /usage.

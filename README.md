@@ -103,7 +103,11 @@ Node.js needed) plus `install.ps1` / `install.sh`. Start the router
 the provider `yodia-smart-router` in the model picker. On a fresh install
 with no local models, EVO guides the first setup: a free online model to
 test with, a fully local download ladder with live runnability badges, or a
-plain-language explanation of online vs local AI.
+plain-language explanation of online vs local AI. The model picker also
+searches Hugging Face (`/models`, then `f3` — or *Browse all Hugging Face
+models…* in the first-launch flow): any free GGUF model with its creator,
+exact size and a live runnability badge, downloaded sha256-verified into the
+router store.
 
 ## Configuration
 

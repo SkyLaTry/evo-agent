@@ -16,6 +16,7 @@ export function DialogFreeModels(props: {
   sessionID?: string
   onSelect: (providerID: string, modelID: string) => void
   onConnect: () => void
+  onHfSearch: () => void
 }) {
   const local = useLocal()
   const langConfig = useConfig()
@@ -78,6 +79,12 @@ export function DialogFreeModels(props: {
           title: t(lang(), "freeModels.connect"),
           selection: "none",
           onTrigger: props.onConnect,
+        },
+        {
+          command: "model.dialog.hfSearch",
+          title: t(lang(), "model.hfSearch"),
+          selection: "none",
+          onTrigger: props.onHfSearch,
         },
         {
           command: "model.dialog.favorite",

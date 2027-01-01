@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { join } from "node:path"
-import { homedir } from "node:os"
+import { homedir, freemem } from "node:os"
 
 /**
  * Curated JEPA policy models: small instruction/chat GGUFs that can answer
@@ -15,6 +15,8 @@ export interface JepaModelSpec {
   readonly url: string
   /** Exact file size in bytes (HF object size, verified 2026-12-25). */
   readonly bytes: number
+  /** Expected SHA-256 (the HF LFS object id, verified 2027-01-01); checked before the file lands. */
+  readonly sha256: string
   readonly note: string
 }
 
@@ -26,6 +28,7 @@ export const JEP_MODELS: readonly JepaModelSpec[] = [
     quant: "Q8_0",
     url: "https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf",
     bytes: 639_446_688,
+    sha256: "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
     note: "Smallest; comfortable CPU-only, tight on free VRAM.",
   },
   {
@@ -35,6 +38,7 @@ export const JEP_MODELS: readonly JepaModelSpec[] = [
     quant: "Q4_K_M",
     url: "https://huggingface.co/bartowski/Llama-3.2-1B-Instruct-GGUF/resolve/main/Llama-3.2-1B-Instruct-Q4_K_M.gguf",
     bytes: 807_694_464,
+    sha256: "6f85a640a97cf2bf5b8e764087b1e83da0fdb51d7c9fab7d0fece9385611df83",
     note: "Good balance; CPU-only or leftover VRAM.",
   },
   {
@@ -44,6 +48,7 @@ export const JEP_MODELS: readonly JepaModelSpec[] = [
     quant: "Q4_K_M",
     url: "https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf",
     bytes: 986_048_768,
+    sha256: "1adf0b11065d8ad2e8123ea110d1ec956dab4ab038eab665614adba04b6c3370",
     note: "Solid JSON discipline at ~1 GiB.",
   },
   {
@@ -53,6 +58,7 @@ export const JEP_MODELS: readonly JepaModelSpec[] = [
     quant: "Q4_K_M",
     url: "https://huggingface.co/bartowski/Llama-3.2-3B-Instruct-GGUF/resolve/main/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
     bytes: 2_019_377_696,
+    sha256: "6c1a2b41161032677be168d354123594c0e6e67d2b9227c84f296ad037c728ff",
     note: "Needs RAM offload or free VRAM; still fast on CPU.",
   },
   {
@@ -62,6 +68,7 @@ export const JEP_MODELS: readonly JepaModelSpec[] = [
     quant: "Q4_K_M",
     url: "https://huggingface.co/bartowski/Phi-3-mini-4k-instruct-GGUF/resolve/main/Phi-3-mini-4k-instruct-Q4_K_M.gguf",
     bytes: 2_393_231_360,
+    sha256: "28a89b4ddb5766355f24e362ae4078b4c35b9ca9568df5fc9e6d9aeee4dee834",
     note: "Largest; CPU-only with RAM, or GPU when the main model is idle.",
   },
 ]
@@ -71,16 +78,17 @@ export interface HostMemory {
   readonly ramAvailableBytes: number | undefined
 }
 
-/** Free VRAM (MiB) and available RAM (bytes) as the kernel reports them; undefined when unreadable. */
+/** Free VRAM and available RAM (bytes) as the kernel/driver reports them;
+ * undefined when unreadable. nvidia-smi ships with the driver on Windows and
+ * Linux alike, so the VRAM probe is not platform-gated. */
 export function readHostMemory(): HostMemory {
   return {
-    vramFreeBytes: readVramFreeMiB(),
-    ramAvailableBytes: readMemAvailableBytes(),
+    vramFreeBytes: readVramFreeBytes(),
+    ramAvailableBytes: readRamAvailableBytes(),
   }
 }
 
-function readVramFreeMiB(): number | undefined {
-  if (process.platform !== "linux") return undefined
+function readVramFreeBytes(): number | undefined {
   try {
     const proc = Bun.spawnSync(["nvidia-smi", "--query-gpu=memory.free", "--format=csv,noheader,nounits"])
     if (proc.exitCode !== 0) return undefined
@@ -92,12 +100,18 @@ function readVramFreeMiB(): number | undefined {
   }
 }
 
-function readMemAvailableBytes(): number | undefined {
-  if (process.platform !== "linux") return undefined
+function readRamAvailableBytes(): number | undefined {
+  if (process.platform === "linux") {
+    try {
+      const raw = readFileSync("/proc/meminfo", "utf8")
+      const match = /^MemAvailable:\s+(\d+) kB$/m.exec(raw)
+      if (match) return Number.parseInt(match[1]!, 10) * 1024
+    } catch {
+      /* fall through to the portable estimate */
+    }
+  }
   try {
-    const raw = readFileSync("/proc/meminfo", "utf8")
-    const match = /^MemAvailable:\s+(\d+) kB$/m.exec(raw)
-    return match ? Number.parseInt(match[1], 10) * 1024 : undefined
+    return freemem()
   } catch {
     return undefined
   }
@@ -154,6 +168,9 @@ export function localJepaModels(): readonly JepaModelSpec[] {
           quant: "unknown",
           url: "",
           bytes,
+          // Imported files carry no pinned hash; the downloader fails closed
+          // on an empty sha256 (and on the empty URL), so they stay read-only.
+          sha256: "",
           note: "downloaded file",
         }
       })

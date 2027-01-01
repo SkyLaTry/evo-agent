@@ -4,12 +4,13 @@ import { buildServerArgs } from "../src/feature-plugins/sidebar/jepa-server"
 
 const GiB = 1024 ** 3
 
-test("the curated catalog holds five small policy models with exact sizes", () => {
+test("the curated catalog holds five small policy models with exact sizes and pinned hashes", () => {
   expect(JEP_MODELS.length).toBe(5)
   for (const spec of JEP_MODELS) {
     expect(spec.bytes).toBeGreaterThan(100 * 1024 * 1024)
     expect(spec.bytes).toBeLessThan(4 * GiB)
     expect(spec.url.startsWith("https://huggingface.co/")).toBe(true)
+    expect(spec.sha256).toMatch(/^[0-9a-f]{64}$/)
   }
 })
 

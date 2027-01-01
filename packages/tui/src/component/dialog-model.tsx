@@ -6,6 +6,7 @@ import { DialogSelect } from "../ui/dialog-select"
 import { DIALOG_LIST_INSET, useDialog } from "../ui/dialog"
 import { DialogIntegration } from "./dialog-integration"
 import { DialogVariant } from "./dialog-variant"
+import { DialogHfSearch } from "./dialog-hf-search"
 import * as fuzzysort from "fuzzysort"
 import { useConnected } from "./use-connected"
 import { useData } from "../context/data"
@@ -73,6 +74,17 @@ export function DialogModel(props: { integrationID?: string; sessionID?: string 
     ))
   }
 
+  // Hugging Face search replaces the picker; Back returns to it with its
+  // props, a finished download closes the whole stack.
+  function browseHf() {
+    dialog.replace(() => (
+      <DialogHfSearch
+        onBack={() => dialog.replace(() => <DialogModel integrationID={props.integrationID} sessionID={props.sessionID} />)}
+        onClose={() => dialog.clear()}
+      />
+    ))
+  }
+
   return (
     <Show
       when={newDesigns() && !connected() && !props.integrationID}
@@ -82,10 +94,11 @@ export function DialogModel(props: { integrationID?: string; sessionID?: string 
           sessionID={props.sessionID}
           onSelect={select}
           onConnect={connect}
+          onHfSearch={browseHf}
         />
       }
     >
-      <DialogFreeModels sessionID={props.sessionID} onSelect={select} onConnect={connect} />
+      <DialogFreeModels sessionID={props.sessionID} onSelect={select} onConnect={connect} onHfSearch={browseHf} />
     </Show>
   )
 }
@@ -96,6 +109,7 @@ function DialogConnectedModels(props: {
   sessionID?: string
   onSelect: (providerID: string, modelID: string) => void
   onConnect: () => void
+  onHfSearch: () => void
 }) {
   const local = useLocal()
   const newDesigns = useNewDesigns()
@@ -311,6 +325,12 @@ function DialogConnectedModels(props: {
               : t(lang(), "model.viewAllIntegrationsOld"),
           selection: "none",
           onTrigger: props.onConnect,
+        },
+        {
+          command: "model.dialog.hfSearch",
+          title: t(lang(), "model.hfSearch"),
+          selection: "none",
+          onTrigger: props.onHfSearch,
         },
         {
           command: "model.dialog.favorite",

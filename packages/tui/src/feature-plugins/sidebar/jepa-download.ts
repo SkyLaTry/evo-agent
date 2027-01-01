@@ -1,6 +1,7 @@
 import { mkdirSync, renameSync, unlinkSync } from "node:fs"
 import { join } from "node:path"
 import { createSignal } from "solid-js"
+import { isTrustedModelUrl } from "../../util/local-models"
 import { jepaModelsDir, type JepaModelSpec } from "./jepa-models"
 
 export interface DownloadProgress {
@@ -27,9 +28,11 @@ const inFlight = new Map<string, Promise<void>>()
  * Stream a GGUF into EVO's JEPA model directory as `<id>.gguf.partial`,
  * then rename it into place. Progress is reported per chunk; the handle
  * cancels via AbortSignal, and a cancelled or failed download never leaves a
- * usable file (the partial is removed on failure). The byte count is checked
- * against the spec's exact size before renaming, so a truncated or corrupt
- * download is rejected instead of being installed as a usable model.
+ * usable file (the partial is removed on failure). The download verifies the
+ * source URL (HTTPS + Hugging Face only, including redirect targets), the
+ * exact byte count, and the file's sha256 (the HF LFS object id) before
+ * renaming — a truncated, corrupt or tampered download is rejected instead
+ * of being installed as a usable model.
  */
 export function downloadJepaModel(spec: JepaModelSpec, onProgress?: (progress: DownloadProgress) => void): DownloadHandle {
   const existing = inFlight.get(spec.id)
@@ -43,13 +46,17 @@ export function downloadJepaModel(spec: JepaModelSpec, onProgress?: (progress: D
   let sentBytes = 0
   const promise = (async () => {
     try {
+      if (!isTrustedModelUrl(spec.url)) throw new Error(`download rejected: not a trusted https huggingface.co URL`)
       const response = await fetch(spec.url, { signal: controller.signal, redirect: "follow" })
       if (!response.ok || response.body === null) throw new Error(`download failed: HTTP ${response.status}`)
+      if (!isTrustedModelUrl(response.url)) throw new Error(`download rejected: redirect left huggingface.co (${response.url})`)
       const total = Number(response.headers.get("content-length")) || undefined
       const writer = Bun.file(partial).writer()
+      const hasher = new Bun.CryptoHasher("sha256")
       let bytes = 0
       for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
         bytes += chunk.byteLength
+        hasher.update(chunk)
         await writer.write(chunk)
         const now = Date.now()
         if (now - sentAt >= 250) {
@@ -61,6 +68,8 @@ export function downloadJepaModel(spec: JepaModelSpec, onProgress?: (progress: D
       }
       await writer.end()
       if (bytes !== spec.bytes) throw new Error(`download failed: expected ${spec.bytes} bytes, got ${bytes}`)
+      const digest = hasher.digest("hex")
+      if (digest !== spec.sha256) throw new Error(`download failed: sha256 mismatch (expected ${spec.sha256}, got ${digest})`)
       renameSync(partial, destination)
     } catch (error) {
       try {

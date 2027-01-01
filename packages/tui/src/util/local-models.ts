@@ -5,10 +5,11 @@ import { spawnSync } from "node:child_process"
 
 /**
  * Local-model first-launch support: the curated starter models (original
- * creators on Hugging Face, exact object sizes verified 2027-01-01), live
- * host capability probes for the runnability badges, local-model detection
- * across the Yodia Smart Router store and peer model directories, and the
- * streaming downloader (JEPA-download pattern, extended to multi-part GGUFs).
+ * creators on Hugging Face, exact sizes and LFS sha256 hashes verified
+ * 2027-01-01), live host capability probes for the runnability badges,
+ * local-model detection across the Yodia Smart Router store and peer model
+ * directories, and the streaming downloader (JEPA-download pattern, extended
+ * to multi-part GGUFs, sha256-verified).
  *
  * Downloaded files land directly in the YSR models directory; YSR's
  * catalogAsDiscovered() scan registers them on the next models request, so
@@ -19,6 +20,8 @@ export interface LocalModelPart {
   readonly url: string
   /** Exact file size in bytes (HF object size). */
   readonly bytes: number
+  /** Expected SHA-256 — the HF LFS object id; verified before the file lands. */
+  readonly sha256: string
 }
 
 export interface LocalModelSpec {
@@ -26,8 +29,8 @@ export interface LocalModelSpec {
   readonly id: string
   /** Display family name. */
   readonly name: string
-  /** i18n key for the one-line description. */
-  readonly noteKey: string
+  /** i18n key for the one-line description (curated ladder rows). */
+  readonly noteKey?: string
   readonly parts: readonly LocalModelPart[]
   readonly totalBytes: number
 }
@@ -35,10 +38,11 @@ export interface LocalModelSpec {
 const HF = "https://huggingface.co"
 
 /**
- * The starter ladder, smallest first — all from the original creators or the
- * standard quantization houses for them (the originals publish no GGUF):
- * Bonsai PTQ1_0 runs on the stock YSR engine (its ggml fork carries the
- * ternary types), Glimmer and Qwen4 are plain Q4_K_M quants.
+ * The starter ladder, smallest first — every file from an original creator or
+ * the standard quantization house for it, pinned by exact size and LFS
+ * sha256 (verified against the HF tree API 2027-01-01). Bonsai PTQ1_0 runs
+ * on the stock YSR engine (its ggml fork carries the ternary types); Glimmer
+ * and Qwen4 are plain quantized weights.
  */
 export const LOCAL_AI_MODELS: readonly LocalModelSpec[] = [
   {
@@ -49,21 +53,23 @@ export const LOCAL_AI_MODELS: readonly LocalModelSpec[] = [
       {
         url: `${HF}/prism-ml/Ternary-Bonsai-2-27B-gguf/resolve/main/Ternary-Bonsai-2-27B-PTQ1_0.gguf`,
         bytes: 5_946_648_928,
+        sha256: "53107f530aa52eb00912263ab1ee29bd199261c87cd7b4ad4ca1318c1fe33ee3",
       },
     ],
     totalBytes: 5_946_648_928,
   },
   {
-    id: "Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M",
+    id: "Muse-Glimmer-1.5-30B-INT4-Q4_K",
     name: "Muse Glimmer 30B",
     noteKey: "firstLaunch.model.glimmer.note",
     parts: [
       {
-        url: `${HF}/AtomicChat/Muse-Glimmer-1.5-30B-Uncensored-GGUF/resolve/main/Muse-Glimmer-1.5-30B-Uncensored-Q4_K_M.gguf`,
-        bytes: 16_935_316_192,
+        url: `${HF}/meta-models/Muse-Glimmer-1.5-30B-GGUF/resolve/main/Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf`,
+        bytes: 15_686_273_440,
+        sha256: "ded20b3bb3e98b9872a53e6e4c59b4b2e4c77d793c9559ac5c534d415addeb91",
       },
     ],
-    totalBytes: 16_935_316_192,
+    totalBytes: 15_686_273_440,
   },
   {
     id: "Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002",
@@ -73,10 +79,12 @@ export const LOCAL_AI_MODELS: readonly LocalModelSpec[] = [
       {
         url: `${HF}/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00001-of-00002.gguf`,
         bytes: 23_664_328_800,
+        sha256: "d37d19099ff3c2eebc58c0bea9e0919fb4a1a4697d61e6081660762489b5f433",
       },
       {
         url: `${HF}/unsloth/Qwen4-35B-A3B-GGUF/resolve/main/UD-Q4_K_M/Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf`,
         bytes: 11_520_258_240,
+        sha256: "419b93856e79a6f2338160d98d3b6b75042c57786af92c3010405b7b808dc4b4",
       },
     ],
     totalBytes: 35_184_587_040,
@@ -242,10 +250,46 @@ export type DownloadHandle = {
 const inFlight = new Map<string, Promise<void>>()
 
 /**
+ * Download safety, checked before anything is written and again after any
+ * redirect: model bytes only ever come from Hugging Face over HTTPS. HF
+ * resolve URLs hop to their LFS/Xet CDNs, which live on both the
+ * `huggingface.co` and the `hf.co` domains (e.g. `us.aws.cdn.hf.co`) —
+ * everything below is HF-controlled; nothing else is trusted.
+ */
+export function isTrustedModelUrl(url: string): boolean {
+  try {
+    const parsed = new URL(url)
+    if (parsed.protocol !== "https:") return false
+    const host = parsed.hostname.toLowerCase()
+    const owned = (domain: string) => host === domain || host.endsWith(`.${domain}`)
+    return owned("huggingface.co") || owned("hf.co")
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The destination stem for a part URL: HTTPS + Hugging Face only, `.gguf`
+ * only, and the basename sanitized to `[A-Za-z0-9._-]` — a repo path can
+ * never steer a write outside the models directory.
+ */
+export function partStem(url: string): string {
+  if (!isTrustedModelUrl(url)) throw new Error(`download rejected: not a trusted https huggingface.co URL`)
+  const parsed = new URL(url)
+  const name = parsed.pathname.split("/").pop() ?? ""
+  if (!/\.gguf$/i.test(name)) throw new Error(`download rejected: ${name} is not a .gguf file`)
+  const stem = name.replace(/\.gguf$/i, "")
+  if (!/^[A-Za-z0-9._-]+$/.test(stem) || stem.includes(".."))
+    throw new Error(`download rejected: unsafe file name ${name}`)
+  return stem
+}
+
+/**
  * Stream a model's parts into the YSR models directory as `<stem>.gguf.partial`,
- * verifying each part's exact byte count before renaming it into place. A
- * cancelled or failed download never leaves a usable file. YSR's catalog scan
- * registers finished files on its next models request — no import step.
+ * verifying each part's exact byte count and sha256 (the HF LFS object id)
+ * before renaming it into place. A cancelled, truncated or corrupted download
+ * never leaves a usable file. YSR's catalog scan registers finished files on
+ * its next models request — no import step.
  */
 export function downloadLocalModel(
   spec: LocalModelSpec,
@@ -255,14 +299,18 @@ export function downloadLocalModel(
   if (existing) return { promise: existing, cancel: () => undefined }
   const controller = new AbortController()
   const directory = ysrModelsDir()
-  const stemOf = (url: string) => url.split("/").pop()!.replace(/\.gguf$/i, "")
   const promise = (async () => {
+    // Validate every part before the first byte lands: one bad URL must not
+    // leave a half-downloaded multi-part family behind.
+    for (const part of spec.parts) partStem(part.url)
     mkdirSync(directory, { recursive: true })
     let doneBefore = 0
     for (let index = 0; index < spec.parts.length; index++) {
       const part = spec.parts[index]!
-      const stem = stemOf(part.url)
+      const stem = partStem(part.url)
       const destination = join(directory, `${stem}.gguf`)
+      // A file already at the exact size passed sha256 verification when it
+      // landed (only verified files are renamed into place), so resume skips it.
       if (existsSync(destination) && statSync(destination).size === part.bytes) {
         doneBefore += part.bytes
         onProgress?.({
@@ -279,12 +327,19 @@ export function downloadLocalModel(
       if (!response.ok || response.body === null) {
         throw new Error(`download failed: HTTP ${response.status} for ${part.url}`)
       }
+      // HF resolve URLs redirect to the LFS CDN; the bytes must still come
+      // from Hugging Face after every hop.
+      if (!isTrustedModelUrl(response.url)) {
+        throw new Error(`download rejected: redirect left huggingface.co (${response.url})`)
+      }
       const writer = await Bun.file(partial).writer()
+      const hasher = new Bun.CryptoHasher("sha256")
       let bytes = 0
       let sentAt = Date.now()
       let sentBytes = 0
       for await (const chunk of response.body as unknown as AsyncIterable<Uint8Array>) {
         bytes += chunk.byteLength
+        hasher.update(chunk)
         await writer.write(chunk)
         const now = Date.now()
         if (now - sentAt >= 250) {
@@ -305,6 +360,11 @@ export function downloadLocalModel(
         unlinkSync(partial)
         throw new Error(`download failed: ${stem} expected ${part.bytes} bytes, got ${bytes}`)
       }
+      const digest = hasher.digest("hex")
+      if (digest !== part.sha256) {
+        unlinkSync(partial)
+        throw new Error(`download failed: ${stem} sha256 mismatch (expected ${part.sha256}, got ${digest})`)
+      }
       renameSync(partial, destination)
       doneBefore += part.bytes
     }
@@ -313,7 +373,7 @@ export function downloadLocalModel(
     // A failed or cancelled download must not leave partials behind.
     try {
       for (const part of spec.parts) {
-        unlinkSync(join(directory, `${stemOf(part.url)}.gguf.partial`))
+        unlinkSync(join(directory, `${partStem(part.url)}.gguf.partial`))
       }
     } catch {
       /* best effort */

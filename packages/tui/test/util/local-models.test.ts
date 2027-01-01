@@ -7,6 +7,8 @@ import {
   detectLocalModels,
   formatGb,
   hardwareVerdict,
+  isTrustedModelUrl,
+  partStem,
   ysrModelsDir,
 } from "../../src/util/local-models"
 
@@ -42,14 +44,56 @@ test("formatGb: decimal GB labels", () => {
   expect(formatGb(0)).toBe("0.0 GB")
 })
 
-test("curated specs: totals match their parts", () => {
+test("curated specs: totals match their parts, files pinned by sha256, ladder ordered", () => {
   for (const spec of LOCAL_AI_MODELS) {
     expect(spec.totalBytes).toBe(spec.parts.reduce((sum, part) => sum + part.bytes, 0))
     expect(spec.parts.length).toBeGreaterThanOrEqual(1)
+    for (const part of spec.parts) {
+      expect(part.sha256).toMatch(/^[0-9a-f]{64}$/)
+      expect(part.url.startsWith("https://huggingface.co/")).toBe(true)
+      expect(part.url.toLowerCase().endsWith(".gguf")).toBe(true)
+    }
   }
   // The ladder is ordered smallest first.
   const sizes = LOCAL_AI_MODELS.map((spec) => spec.totalBytes)
   expect(sizes).toEqual([...sizes].toSorted((a, b) => a - b))
+})
+
+test("curated Glimmer is the original creator's official GGUF (meta-models), not a fork", () => {
+  const glimmer = LOCAL_AI_MODELS.find((spec) => spec.name === "Muse Glimmer 30B")
+  expect(glimmer?.parts[0]?.url).toContain("/meta-models/Muse-Glimmer-1.5-30B-GGUF/")
+})
+
+test("isTrustedModelUrl: HTTPS Hugging Face domains only, including the LFS/Xet CDNs", () => {
+  expect(isTrustedModelUrl("https://huggingface.co/a/b/resolve/main/m.gguf")).toBe(true)
+  expect(isTrustedModelUrl("https://cdn-lfs-us-1.huggingface.co/a/b/m.gguf")).toBe(true)
+  // The real redirect target of an HF resolve URL (Xet bridge CDN, hf.co domain).
+  expect(isTrustedModelUrl("https://us.aws.cdn.hf.co/xet-bridge-us/abc/m.gguf")).toBe(true)
+  expect(isTrustedModelUrl("https://hf.co/a/b/m.gguf")).toBe(true)
+  expect(isTrustedModelUrl("http://huggingface.co/a/b/m.gguf")).toBe(false)
+  expect(isTrustedModelUrl("http://us.aws.cdn.hf.co/m.gguf")).toBe(false)
+  expect(isTrustedModelUrl("https://huggingface.co.example.com/m.gguf")).toBe(false)
+  expect(isTrustedModelUrl("https://hf.co.example.com/m.gguf")).toBe(false)
+  expect(isTrustedModelUrl("https://example.com/m.gguf")).toBe(false)
+  expect(isTrustedModelUrl("not a url")).toBe(false)
+})
+
+test("partStem: safe Hugging Face URLs yield their basename stem", () => {
+  expect(partStem("https://huggingface.co/a/b/resolve/main/Model-Q4_K_M.gguf")).toBe("Model-Q4_K_M")
+  expect(partStem("https://huggingface.co/a/b/resolve/main/UD-Q4_K_M/Model-00001-of-00002.gguf")).toBe(
+    "Model-00001-of-00002",
+  )
+  expect(partStem("https://cdn-lfs.huggingface.co/a/b/Model.gguf")).toBe("Model")
+})
+
+test("partStem: rejects non-HTTPS, non-HF hosts, non-GGUF files and unsafe names", () => {
+  expect(() => partStem("http://huggingface.co/a/b/Model.gguf")).toThrow()
+  expect(() => partStem("https://evil.example.com/a/b/Model.gguf")).toThrow()
+  // A lookalike host must not pass the suffix check.
+  expect(() => partStem("https://huggingface.co.example.com/Model.gguf")).toThrow()
+  expect(() => partStem("https://huggingface.co/a/b/Model.exe")).toThrow()
+  expect(() => partStem("https://huggingface.co/a/b/..%2f..%2fModel.gguf")).toThrow()
+  expect(() => partStem("https://huggingface.co/a/b/Model name.gguf")).toThrow()
 })
 
 // Detection runs against an isolated YSR_HOME (temp dir, set in beforeAll).

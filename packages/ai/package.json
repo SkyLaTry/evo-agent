@@ -168,22 +168,22 @@
     "./providers/zai/images": "./src/providers/zai/images.ts"
   },
   "devDependencies": {
-    "@clack/prompts": "1.0.0-alpha.1",
+    "@clack/prompts": "1.9.1",
     "@effect/platform-node": "catalog:",
     "@opencode/http-recorder": "workspace:*",
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
     "@typescript/native": "catalog:",
-    "@valibot/to-json-schema": "1.8.0",
+    "@valibot/to-json-schema": "1.8.1",
     "typescript": "catalog:",
-    "valibot": "1.5.0",
+    "valibot": "1.6.0",
     "zod": "catalog:"
   },
   "dependencies": {
-    "@aws-sdk/credential-providers": "3.1057.0",
+    "@aws-sdk/credential-providers": "3.1198.0",
     "@standard-schema/spec": "catalog:",
-    "@smithy/eventstream-codec": "4.2.14",
-    "@smithy/util-utf8": "4.2.2",
+    "@smithy/eventstream-codec": "4.5.2",
+    "@smithy/util-utf8": "4.5.2",
     "@opencode/schema": "workspace:*",
     "aws4fetch": "1.0.20",
     "effect": "catalog:",

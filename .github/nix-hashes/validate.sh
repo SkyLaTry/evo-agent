@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# validate.sh <file>: fails unless <file> has the exact canonical shape of nix/hashes.json, so the hashes bot can only
-# ever publish SRI SHA-256 hashes. Used by bot-nix-hashes.yml before it commits, by check-bot-scope.yml on the bot's
-# pull request, and by check-nix.yml on every pull request.
+# validate.sh <file>: fails unless <file> has the exact canonical shape of nix/hashes.json, so only SRI
+# SHA-256 hashes ever land in it. Used by check-nix.yml on every pull request.
 # Adding a system to the flake means adding it to SYSTEMS here.
 set -euo pipefail
 

@@ -1,9 +1,8 @@
 name: check-test
 
 # Pull requests run the fast tier: the affected unit tests on Linux. The full tier — unit tests on Windows and the
-# compiled builds on both OSes — runs on pushes to dev and on nightly and manual runs. A stable release also
-# runs it through release.yml's gate, with unit tests on Linux only. A manual dispatch with `packages` set runs only
-# those workspace packages' unit tests on Linux.
+# compiled builds on both OSes — runs on pushes to dev and on nightly and manual runs. A manual dispatch with
+# `packages` set runs only those workspace packages' unit tests on Linux.
 on:
   push:
     branches:

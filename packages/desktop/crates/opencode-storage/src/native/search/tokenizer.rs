@@ -7,11 +7,13 @@ use std::ops::ControlFlow;
 use std::ptr;
 
 use opencode_search::tokenizer::{Mode, try_tokenize_borrowed};
-use rusqlite::{Connection, ffi, types::ToSqlOutput};
+use rusqlite::{Connection, ffi};
 
 pub(super) fn register(c: &Connection) -> rusqlite::Result<()> {
     let mut api: *mut ffi::fts5_api = ptr::null_mut();
-    let ptr = ToSqlOutput::Pointer(((&raw mut api).cast(), c"fts5_api_ptr", None));
+    // rusqlite 0.44 (`pointer` feature): a `(*mut c_void, &CStr)` tuple is directly ToSql —
+    // the raw pointer with no destructor; the fts5 api pointer belongs to the connection.
+    let ptr = ((&raw mut api).cast::<c_void>(), c"fts5_api_ptr");
     c.query_row("SELECT fts5(?1)", [ptr], |_| Ok(()))?;
     // SAFETY: SQLite's pointer-passing interface filled `api` during the statement;
     // it lives as long as this connection. xCreateTokenizer copies the methods.
@@ -62,3 +64,4 @@ unsafe extern "C" fn tokens(_: *mut ffi::Fts5Tokenizer, ctx: *mut c_void, flags:
         rc
     }).unwrap_or(ffi::SQLITE_ERROR)
 }
+

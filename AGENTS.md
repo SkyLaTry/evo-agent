@@ -37,8 +37,14 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   Both use the `evo` XDG namespace and channel (own config, database,
   service, TUI state) and never touch the installed `opencode`; migrating
   providers is a one-time copy into `~/.config/evo`. The built-in
-  `evo upgrade` targets the upstream OpenCode update API and does not know
-  EVO channels — standalone updates go through the installers again.
+  `evo upgrade` and the TUI update notice are EVO-aware: they check the
+  `SkyLaTry/evo-agent` release `latest.json` (`EVO_RELEASE_REPO` overrides
+  the repo); the `evo` update method replaces the running standalone binary
+  (channel `evo`, basename `evo[.exe]`, not a source run) with the platform
+  release asset verified against `SHA256SUMS` (Windows: RetainedImage
+  delete+replace). The notice shows once per version; `/update` opens the
+  update dialog (install/skip); after install the epilogue points at starting
+  the new version. Source/dev runs and local-channel builds skip checks.
   Release integrity: every release carries `SHA256SUMS` (installers verify
   it); `release-binaries.yml` also attaches GitHub build-provenance
   attestations (releases built after 2027-01-01); `sign-assets.yml` (manual

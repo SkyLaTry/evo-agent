@@ -64,6 +64,11 @@ show "More info" → "Run anyway". Cryptographic provenance (Sigstore
 signatures, build attestations) and verification commands:
 `docs/EVO-SIGNING.md`.
 
+**Updates are automatic from then on**: when a new release appears, EVO
+shows an update notice on the home screen (once per version); `/update`
+installs it in place (checksum-verified) and points you at the restart.
+`evo upgrade` does the same from a terminal.
+
 **From source (development).** Requirements: [Bun](https://bun.sh) 1.4.4+.
 
 ```sh

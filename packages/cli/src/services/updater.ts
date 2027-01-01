@@ -5,13 +5,15 @@ import { OPENCODE_ARTIFACT, OPENCODE_CHANNEL, OPENCODE_LOCAL, OPENCODE_VERSION }
 import { Context, Duration, Effect, FileSystem, Layer, Option, Ref, Schema } from "effect"
 import { ChildProcess } from "effect/process"
 import { parse, type ParseError } from "jsonc-parser"
+import { createHash } from "node:crypto"
+import { chmod, rename, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
 import { stripVTControlCharacters } from "node:util"
 import { RetainedImage } from "./retained-image"
 import { action, parseReleaseVersion, type Policy } from "./updater-action"
 import { errorMessage } from "../util/error"
 
-export const methods = ["curl", "npm", "pnpm", "bun", "yarn", "vp", "brew", "winget"] as const
+export const methods = ["curl", "npm", "pnpm", "bun", "yarn", "vp", "brew", "winget", "evo"] as const
 
 export type Method = (typeof methods)[number]
 export type RunResult = { readonly type: "available" | "installed"; readonly version: string }
@@ -57,6 +59,7 @@ const installNames: Record<Method, string> = {
   vp: "Vite+",
   brew: "Homebrew",
   winget: "WinGet",
+  evo: "The EVO release",
 }
 
 const wingetPackage = "Anomaly.OpenCode"
@@ -69,6 +72,18 @@ const wingetArgs = [
   "--accept-source-agreements",
   "--disable-interactivity",
 ]
+
+/** The EVO release channel repo (owner/name); overridable for mirrors and testing. */
+function evoReleaseRepo(): string {
+  return process.env.EVO_RELEASE_REPO?.trim() || "SkyLaTry/evo-agent"
+}
+
+/** Release asset name for this platform, matching the evo-agent release workflow. */
+function evoAssetName(): string {
+  const os = process.platform === "win32" ? "windows" : process.platform === "darwin" ? "darwin" : "linux"
+  const arch = process.arch === "arm64" ? "arm64" : "x64"
+  return `evo-${os}-${arch}${os === "windows" ? ".exe" : ""}`
+}
 
 function conciseDetail(input: string) {
   const lines = stripVTControlCharacters(input)
@@ -253,6 +268,11 @@ const make = Effect.gen(function* () {
 
   const method = Effect.fnUntraced(function* () {
     if (executable === curlBinary) return "curl"
+    // EVO standalone install: the compiled `evo` binary itself. A source run
+    // executes under bun/node (different basename, no npm manifest) and an
+    // npm install is caught by the package checks below; updates for this
+    // one come from the EVO GitHub release channel.
+    if (channel === "evo" && !installedPackage && /^evo(?:\.exe)?$/.test(path.basename(executable))) return "evo"
     if (installedFormula) return "brew"
     if (installedWinget) return "winget"
     if (!installedPackage || installedOwner) return
@@ -286,7 +306,7 @@ const make = Effect.gen(function* () {
 
   const removalCommand = (method: Method) => {
     if (method === "winget") return ["winget", "uninstall", ...wingetArgs]
-    if (method === "curl" || method === "brew" || !installedPackage) return undefined
+    if (method === "curl" || method === "brew" || method === "evo" || !installedPackage) return undefined
     const commands = {
       npm: [npm, "uninstall", "--global", ...npmPrefixArgs, installedPackage],
       pnpm: ["pnpm", "remove", "--global", installedPackage],
@@ -313,6 +333,48 @@ const make = Effect.gen(function* () {
   }
 
   const release = Effect.fnUntraced(function* (method?: Method) {
+    // EVO's own release channel: the GitHub release's latest.json
+    // ({version, notes}). The upstream OpenCode update API knows no EVO
+    // channel, so evo builds never query it.
+    if (channel === "evo") {
+      const repo = evoReleaseRepo()
+      const url = `https://github.com/${repo}/releases/latest/download/latest.json`
+      const response = yield* Effect.tryPromise({
+        try: (signal) => fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]) }),
+        catch: (cause) =>
+          new UpgradeError({
+            title: "Could not check for EVO updates",
+            detail: errorMessage(cause),
+            retry: "Check your network, then run evo upgrade again.",
+          }),
+      })
+      if (!response.ok)
+        return yield* Effect.fail(
+          new UpgradeError({
+            title: "Could not check for EVO updates",
+            detail: `The EVO release channel returned HTTP ${response.status}.`,
+            retry: "Try again in a few minutes.",
+          }),
+        )
+      const data = yield* Effect.tryPromise({
+        try: () => response.json() as Promise<{ version?: string }>,
+        catch: (cause) =>
+          new UpgradeError({
+            title: "Could not read the EVO update information",
+            detail: errorMessage(cause),
+            retry: "Try again in a few minutes.",
+          }),
+      })
+      if (!data.version)
+        return yield* Effect.fail(
+          new UpgradeError({
+            title: "Could not read the EVO update information",
+            detail: "The EVO release channel returned incomplete release information.",
+            retry: "Try again in a few minutes.",
+          }),
+        )
+      return { package: repo, version: data.version }
+    }
     const distribution = method === "brew" ? "homebrew" : "npm"
     // Homebrew Core builds its formula on its own schedule, so the tap release does not describe it.
     const core = method === "brew" && installedFormula === "opencode"
@@ -435,11 +497,13 @@ const make = Effect.gen(function* () {
     if (process.platform !== "win32" || method === "brew") return effect
     // Only the installed binary is at stake; source checkouts run inside bun or node.
     const owned =
-      method === "curl"
-        ? executable === curlBinary
-        : method === "winget"
-          ? installedWinget
-          : installedPackage !== undefined
+      method === "evo"
+        ? true // the standalone binary is the running image
+        : method === "curl"
+          ? executable === curlBinary
+          : method === "winget"
+            ? installedWinget
+            : installedPackage !== undefined
     if (!owned) return effect
     return Effect.scoped(RetainedImage.retain(directory, "upgrade").pipe(Effect.andThen(effect))).pipe(
       Effect.provideService(FileSystem.FileSystem, fs),
@@ -493,7 +557,7 @@ const make = Effect.gen(function* () {
     if (installedPackage && packageName !== installedPackage && (method === "pnpm" || method === "yarn")) {
       return yield* Effect.fail(new Error(`Reinstall ${target} with ${method} to migrate from ${installedPackage}.`))
     }
-    const commands: Record<Exclude<Method, "bun" | "curl" | "brew" | "winget">, string[]> = {
+    const commands: Record<Exclude<Method, "bun" | "curl" | "brew" | "winget" | "evo">, string[]> = {
       // Keep the old package: uninstalling it can unlink the replacement command.
       npm: [
         npm,
@@ -571,6 +635,51 @@ const make = Effect.gen(function* () {
               ],
             }),
           )
+        if (method === "evo") {
+          // Replace the running standalone binary with the platform's release
+          // asset, verified against the release's SHA256SUMS. On Windows the
+          // retained image link is what makes the delete-and-replace work
+          // while this very process runs the binary.
+          const repo = evoReleaseRepo()
+          const asset = evoAssetName()
+          const base = `https://github.com/${repo}/releases/download/v${version}`
+          return yield* retaining(
+            method,
+            Effect.tryPromise({
+              try: async () => {
+                const [download, sums] = await Promise.all([
+                  fetch(`${base}/${asset}`, { signal: AbortSignal.timeout(600_000) }).then(async (response) => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status} for ${asset}`)
+                    return Buffer.from(await response.arrayBuffer())
+                  }),
+                  fetch(`${base}/SHA256SUMS`, { signal: AbortSignal.timeout(60_000) }).then(async (response) => {
+                    if (!response.ok) throw new Error(`HTTP ${response.status} for SHA256SUMS`)
+                    return response.text()
+                  }),
+                ])
+                const line = sums
+                  .split(/\r?\n/)
+                  .map((entry) => entry.trim())
+                  .find((entry) => entry.endsWith(`  ${asset}`))
+                const expected = line?.split(/\s+/)[0]?.toLowerCase()
+                if (!expected) throw new Error(`SHA256SUMS has no entry for ${asset}`)
+                const actual = createHash("sha256").update(download).digest("hex")
+                if (actual !== expected) throw new Error(`checksum mismatch for ${asset}`)
+                const staged = path.join(path.dirname(executable), `.evo-update-${process.pid}`)
+                await writeFile(staged, download)
+                if (process.platform !== "win32") await chmod(staged, 0o755)
+                if (process.platform === "win32") await rm(executable, { force: true })
+                await rename(staged, executable)
+              },
+              catch: (cause) =>
+                new UpgradeError({
+                  title: "The EVO release could not install the update",
+                  detail: cause instanceof Error ? cause.message : String(cause),
+                  retry: "Check your network, then run evo upgrade again.",
+                }),
+            }),
+          )
+        }
         return yield* retaining(method, runUpgrade({ method, command: commands[method] }))
       }),
     ).pipe(

@@ -18,7 +18,6 @@ import { FadeInText } from "../component/fade-in-text"
 import { EvoxSplash } from "../component/evo-splash"
 import { useStorageOptional } from "../context/storage"
 import { useConfig } from "../config"
-import { useConnected } from "../component/use-connected"
 import { EvoxOnboarding } from "../component/evo-onboarding"
 import { t } from "../i18n"
 
@@ -55,15 +54,18 @@ export function Home() {
   const [logoWidth, setLogoWidth] = createSignal(0)
   // Global MCP elicitations can arrive without a session route, so keep them reachable from Home.
   const currentLocation = () => route.location ?? data.location.default()
-  const connected = useConnected()
   const onboardingStore = useStorageOptional()?.store("evo-onboarding", {
     initial: { completed: false, name: undefined as string | undefined },
   })
   const [engaged, setEngaged] = createSignal(false)
   const onboardingDone = () => onboardingStore?.[0].completed === true
   const showOnboarding = () => engaged() && !onboardingDone()
-  // Start the first-run flow once the provider lists have loaded, unless one is
-  // already connected (an existing install) or the user turned it off.
+  // Start the first-run flow once the provider lists have loaded, unless an
+  // integration is explicitly connected (an existing install) or the user
+  // turned it off. Mere model visibility must not skip it: the built-in free
+  // models ship with every install, and a running Yodia Smart Router or
+  // LM Studio/Ollama peer auto-fills the catalog — a first-timer with those
+  // still meets the guidance.
   createEffect(() => {
     if (engaged() || onboardingDone() || config.onboarding === false || showSplash()) return
     if (!onboardingStore) return
@@ -74,7 +76,8 @@ export function Home() {
       data.location.model.list(location) === undefined
     )
       return
-    if (connected()) {
+    const integrations = data.location.integration.list(location) ?? []
+    if (integrations.some((item) => item.connections.length > 0)) {
       void onboardingStore[1]((draft) => {
         draft.completed = true
       }).catch((error) => console.error("Failed to persist onboarding state", error))

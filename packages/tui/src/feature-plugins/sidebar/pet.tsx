@@ -10,6 +10,13 @@ import { SidebarHeading } from "./section"
 
 /** The pet needs the footer area plus a usable scroll viewport; below this terminal height it stays hidden. */
 export const PET_MIN_HEIGHT = 33
+/**
+ * Home has no session sidebar and no scroll viewport to protect — the home
+ * layout's flexGrow spacers absorb the pet's rows — so the home-footer pet
+ * appears at the smallest height that still fits the composer plus the pet
+ * block (24-row terminals are common; only truly tiny windows skip it).
+ */
+export const HOME_PET_MIN_HEIGHT = 22
 
 /** The pet's signature green, independent of the wordmark brand (the original YODIA pet's `#50FA7B` family). */
 const PET_GREEN = { dark: "#4ade80", light: "#15803d" }
@@ -394,6 +401,8 @@ export function SidebarPetView(props: {
   animations: boolean
   height: number
   mode: "dark" | "light"
+  /** Height gate override; defaults to PET_MIN_HEIGHT (Home passes HOME_PET_MIN_HEIGHT). */
+  minHeight?: number
   /** Resolved preset hex or #rrggbb from `pet.colour`; undefined follows the pet green per colour mode. */
   colour?: string
 }) {
@@ -417,7 +426,7 @@ export function SidebarPetView(props: {
         })
       : ("idle" satisfies PetState),
   )
-  const visible = createMemo(() => props.enabled && props.height >= PET_MIN_HEIGHT)
+  const visible = createMemo(() => props.enabled && props.height >= (props.minHeight ?? PET_MIN_HEIGHT))
   const [phase, setPhase] = createSignal(0)
   const [now, setNow] = createSignal(Date.now())
   const [greetAt, setGreetAt] = createSignal(Date.now())
@@ -573,7 +582,7 @@ export function SidebarPetView(props: {
   )
 }
 
-function SidebarPet(props: { context: Plugin.Context; sessionID?: string }) {
+function SidebarPet(props: { context: Plugin.Context; sessionID?: string; minHeight?: number }) {
   const config = useConfig().data
   const themes = useThemes()
   const dimensions = useTerminalDimensions()
@@ -584,6 +593,7 @@ function SidebarPet(props: { context: Plugin.Context; sessionID?: string }) {
       enabled={config.pet?.enabled ?? true}
       animations={config.animations ?? true}
       height={dimensions().height}
+      minHeight={props.minHeight}
       mode={themes.mode()}
       colour={config.pet?.colour}
     />
@@ -603,10 +613,11 @@ export default Plugin.define({
     // row, so the version sits at the bottom-right inside the pet's area —
     // a corner the centered patrol never reaches. The home layout's flexGrow
     // spacers absorb its rows, so it fills the bottom margin instead of
-    // displacing anything.
+    // displacing anything. No scroll viewport to protect here, so the home
+    // mount uses the lower HOME_PET_MIN_HEIGHT gate.
     context.ui.slot({
       prepend: "home.footer",
-      render: () => <SidebarPet context={context} />,
+      render: () => <SidebarPet context={context} minHeight={HOME_PET_MIN_HEIGHT} />,
     })
   },
 })

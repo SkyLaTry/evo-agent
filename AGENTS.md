@@ -13,7 +13,10 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   `evo` default theme in main/mini TUI, first-run splash; no getting-started
   sidebar widget — owner preference 2026-12-28, first-run guidance lives in the
   splash + five-step onboarding flow and `session-empty.test.tsx` guards the
-  absence; `opencode` remains selectable). Add opt-ins (e.g. per-session `/rlm`); do not change non-visual
+  absence; onboarding is skipped only when an integration is **explicitly
+  connected** — auto-discovered models (a running Yodia Smart Router, LM
+  Studio/Ollama peers) or the built-in free models never skip it (2027-01-01
+  fix, found via Windows end-user testing); `opencode` remains selectable). Add opt-ins (e.g. per-session `/rlm`); do not change non-visual
   defaults. Do not rename `@opencode/*` packages or `opencode`
   integration IDs — user-visible branding only.
 - Keep MIT `LICENSE` verbatim; fork attribution lives in `NOTICE-EVO.md`.
@@ -141,7 +144,10 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   ported with its breathing shade, dwell/move/mirror idle
   loop and busy wobble. `/pet-colour` (or `pet.colour` in TUI config)
   applies the original's preset tints, searched by name or hex. It renders
-  only when the terminal is tall enough (`PET_MIN_HEIGHT`) and reacts to
+  only when the terminal is tall enough (sidebar `PET_MIN_HEIGHT` 33 = footer
+  area plus a usable scroll viewport; the home-footer pet uses
+  `HOME_PET_MIN_HEIGHT` 22 — no viewport to protect there, the home layout's
+  flexGrow spacers absorb its rows) and reacts to
   idle/working/waiting session state, plus a speaking state while TTS reads
   that session's reply aloud (soft chatter-bob, steady 🔊 emote, `speaking…`
   line; session truth still outranks it); its heading is a bare rule, and the idle

@@ -94,7 +94,7 @@
       "solid-list": "0.3.0",
       "string-width": "7.2.0",
       "tailwindcss": "4.1.11",
-      "vite": "7.3.7",
+      "vite": "7.3.8",
       "@solidjs/meta": "0.29.4",
       "@solidjs/router": "1.0.0",
       "@solidjs/start": "2.1.0",
@@ -117,7 +117,7 @@
     "@types/mime-types": "3.0.1",
     "@types/react": "19.2.17",
     "@typescript/native": "catalog:",
-    "glob": "13.0.5",
+    "glob": "15.0.18",
     "husky": "9.1.7",
     "oxlint": "1.93.0",
     "prettier": "3.6.2",
@@ -153,6 +153,7 @@
     "bun-types": "1.4.4",
     "effect": "catalog:",
     "open": "11.0.4",
+    "glob": "15.0.18",
     "solid-js": "catalog:"
   },
   "patchedDependencies": {

@@ -24,7 +24,29 @@ product, licensed **AGPL-3.0-or-later**. See `NOTICE.md` and Yodia
 
 ## Install
 
-Requirements: [Bun](https://bun.sh) 1.4.4+.
+**Standalone (recommended — no Bun, no git, no build step).** Prebuilt,
+self-contained binaries for Windows (x64, ARM64), Linux (x64, arm64) and
+macOS (x64, arm64) ship with every release.
+
+Windows — in PowerShell:
+
+```powershell
+irm https://github.com/SkyLaTry/evo-agent/releases/latest/download/install.ps1 | iex
+```
+
+Linux / macOS — in bash:
+
+```sh
+curl -fsSL https://github.com/SkyLaTry/evo-agent/releases/latest/download/install.sh | bash
+```
+
+The installers verify the download against `SHA256SUMS`, install to
+`~/.local/bin/evo` (Windows: `%USERPROFILE%\.local\bin\evo.exe`) and add it
+to your PATH. Pin a version with `EVO_VERSION` / `$env:EVO_VERSION`. The
+Windows binary is not code-signed: on the first start SmartScreen may show
+"More info" → "Run anyway".
+
+**From source (development).** Requirements: [Bun](https://bun.sh) 1.4.4+.
 
 ```sh
 bun run script/install-evo.ts

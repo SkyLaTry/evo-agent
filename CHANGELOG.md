@@ -2,6 +2,20 @@
 
 Release notes for EVO (Yodia's default agent engine), newest first.
 
+## v2.6.10 — 2027-01-01
+
+### Highlights
+
+- **Automatic updates from the EVO release channel**: EVO now checks its own GitHub releases (`latest.json`) — a new release surfaces as a one-time home notice, `/update` installs it in place (checksum-verified) with restart guidance, and `evo upgrade` does the same from a terminal. Standalone installs update themselves from now on.
+- **First-launch local-model gate**: a fresh install with no local AI models is guided through the first setup — a free online model showcase, a fully local ladder (Bonsai, Muse Glimmer and Qwen4 from their public Hugging Face sources, with live hardware runnability badges and GB sizes, streaming downloads into the Yodia Smart Router store that its catalog scan auto-registers, then select + engine warm-up), or a plain-language explanation of online vs local AI.
+- **First-run onboarding reliability**: the five-step welcome flow no longer gets silently skipped when a local router (Yodia Smart Router / LM Studio / Ollama) is detected — only an explicitly connected provider counts as an existing install.
+- **Dictation mic feedback**: the composer mic now shows its state — 🎤 idle, a pulsing red ● while recording, a spinner while transcribing — with hover brackets and translated tooltips.
+
+### Fixed
+
+- Home-screen pet appears from 22 terminal rows (was 33); the sidebar keeps its 33-row gate.
+- Windows: updates replace the running binary via the retained-image mechanism.
+
 ## v2.6.9 — 2027-01-01
 
 ### Highlights

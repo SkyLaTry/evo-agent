@@ -10,7 +10,7 @@ links = "ghostty-vt"
 
 [dependencies]
 anyhow = "1.0"
-base64 = "0.22"
+base64 = "0.23"
 crossbeam-channel = "0.5"
 fs2 = "0.4"
 portable-pty = "0.9.0"

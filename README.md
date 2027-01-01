@@ -70,6 +70,16 @@ Then type your first prompt in the composer. Use `ctrl+enter` to queue a
 message, `shift+enter` for a newline, `F1` for the hotkey menu, and
 `ctrl+c` to exit. Run `evo --help` for headless and service commands.
 
+## Local models (optional)
+
+EVO detects a running [Yodia Smart Router](https://github.com/SkyLaTry/yodia-smart-router)
+(`ysr`) automatically — a local-first, OpenAI-compatible router for GGUF
+models on your own hardware. Start it (`ysr serve`, default
+`http://127.0.0.1:18765`) and its models appear under the provider
+`yodia-smart-router` in the model picker; no EVO-side setup is needed.
+Windows install: `install.ps1` from the YSR repository (Node.js ≥ 20
+required); Linux/macOS: `install.sh`.
+
 ## Configuration
 
 Config lives in `~/.config/evo/opencode.json`. Providers, models,

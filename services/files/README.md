@@ -68,32 +68,11 @@ files to be consumed from other origins.
 
 ## Release Binaries
 
-The `release` workflow (`.github/workflows/release.yml`) uploads release files.
-Its `publish-cli` and `publish-desktop` jobs run in the `release` environment,
-check out only `.github/release/`, and never execute repository code:
-`publish-cli.sh` and `publish-desktop.sh` upload verified, signed build artifacts
-to the production bucket for every release channel:
-
-```text
-R2 key: bin/0.0.0-dev-123/opencode-linux-x64.tar.gz
-URL:    https://opencode.ai/files/bin/0.0.0-dev-123/opencode-linux-x64.tar.gz
-
-R2 key: bin/2.0.0/opencode-desktop-mac-arm64.dmg
-URL:    https://opencode.ai/files/bin/2.0.0/opencode-desktop-mac-arm64.dmg
-```
-
-CLI and Node CLI archives contain the standalone executable at their root.
-Linux uses `.tar.gz`; macOS and Windows use `.zip`. Desktop uploads keep their
-electron-builder filenames and include `.app.tar.gz` bundles.
-
-The jobs derive S3 credentials from the `CLOUDFLARE_API_TOKEN` secret and set
-the content type, download filename, and immutable cache headers.
-
-They register `cli`, `cli-node` (dev builds), and `desktop` (beta and versioned
-releases) with distribution `opencode`, each only after all of its files have
-uploaded. Every `metadata.files` entry contains the direct CDN `url`, SHA-256
-checksum, and byte size. Desktop `metadata.manifests` use those CDN URLs with
-SHA-512 checksums computed from the final signed files.
+The upstream release-binary pipeline (`.github/workflows/release.yml` publishing to
+the opencode.ai R2 buckets) has been removed from this fork. EVO releases are
+tag-driven GitHub Releases (`SkyLaTry/evo-agent`); this file service itself
+(serving objects from R2 with the caching/verification behavior below) is
+unchanged.
 
 ## Caching
 

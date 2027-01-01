@@ -1,3 +1,5 @@
+> **Historical — not used by this repo:** this document describes the upstream OpenCode (anomalyco) release pipeline, which has been pruned from this fork. EVO releases are tag-driven GitHub Releases — see `EVO.md` and the root `README.md`.
+
 # Releasing OpenCode (Rune)
 
 OpenCode (Rune) lives in `packages/desktop` inside `anomalyco/opencode`.

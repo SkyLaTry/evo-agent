@@ -29,7 +29,7 @@ getrandom = "0.4"
 
 [target.'cfg(windows)'.dependencies]
 authenticode = { path = "../../crates/authenticode" }
-windows = { version = "0.62", features = [
+windows = { version = "0.101", features = [
     "Win32_Foundation",
     "Win32_System_JobObjects",
     "Win32_System_Threading",

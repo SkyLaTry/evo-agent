@@ -66,7 +66,7 @@ oxc_ast = "0.159"
 oxc_ast_visit = "0.159"
 oxc_parser = { version = "0.159", default-features = false }
 oxc_regular_expression = "0.159"
-oxc_span = "0.159"
+oxc_span = "0.165"
 # Script plugins, behind opencode-plugin's default feature `script`: psychoscript's VM and compiler at the 0.6.0
 # release, with psychoscript-std's ES modules only.
 psychoscript = { git = "https://github.com/anomalyco/psychoscript", rev = "0a0a8dbdc57d2a5f886f800e27f724e0ffe5f19b" }

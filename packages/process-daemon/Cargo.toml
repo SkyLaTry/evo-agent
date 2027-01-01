@@ -26,7 +26,7 @@ nix = { version = "0.28", features = ["poll", "process", "term", "user"] }
 sha2 = "0.10"
 
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61.2", features = [
+windows-sys = { version = "0.101.0", features = [
     "Win32_Foundation",
     "Win32_Globalization",
     "Win32_Security",
@@ -40,7 +40,7 @@ windows-sys = { version = "0.61.2", features = [
 ] }
 
 [target.'cfg(windows)'.dev-dependencies]
-windows-sys = { version = "0.61.2", features = ["Win32_System_Console", "Win32_System_Threading"] }
+windows-sys = { version = "0.101.0", features = ["Win32_System_Console", "Win32_System_Threading"] }
 
 [profile.release]
 codegen-units = 1

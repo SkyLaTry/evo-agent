@@ -47,14 +47,22 @@ export function DialogStatus(props: { mode?: StatusMode }) {
     return Math.max(0, cost() - (info.cost ?? 0))
   })
   const totals = createMemo(() => {
+    const info = session()
+    if (!info) return { input: 0, output: 0, reasoning: 0, read: 0, write: 0 }
+    // Family scope, matching the cost readout above: subagent work runs in
+    // separate sessions whose usage updates land via session.usage.updated,
+    // and the columns are the authoritative ledger (they include compaction
+    // and background spend that message-scoped sums would miss).
+    const members = info.parentID ? [info.id] : data.session.family(info.id)
     const sum = { input: 0, output: 0, reasoning: 0, read: 0, write: 0 }
-    for (const message of messages()) {
-      if (message.type !== "assistant" || !message.tokens) continue
-      sum.input += message.tokens.input
-      sum.output += message.tokens.output
-      sum.reasoning += message.tokens.reasoning
-      sum.read += message.tokens.cache.read
-      sum.write += message.tokens.cache.write
+    for (const id of members) {
+      const tokens = data.session.get(id)?.tokens
+      if (!tokens) continue
+      sum.input += tokens.input
+      sum.output += tokens.output
+      sum.reasoning += tokens.reasoning
+      sum.read += tokens.cache.read
+      sum.write += tokens.cache.write
     }
     return sum
   })

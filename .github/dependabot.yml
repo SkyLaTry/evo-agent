@@ -1,0 +1,94 @@
+# EVO dependency maintenance. Three surfaces: the bun workspace (root
+# bun.lock), the four Rust crates (each with its own Cargo.lock — there is no
+# root Cargo workspace), and GitHub Actions. Nix flake inputs are deliberately
+# NOT tracked here; they ride the nix-hashes maintenance flow instead.
+version: 2
+updates:
+  # --- bun workspace (root) ---
+  - package-ecosystem: bun
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 8
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+    groups:
+      bun-non-major:
+        update-types:
+          - minor
+          - patch
+
+  # --- Rust crates (independent locks) ---
+  - package-ecosystem: cargo
+    directory: /packages/ai-rs
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 4
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+    groups:
+      cargo-non-major:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: cargo
+    directory: /packages/cli-rs
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 4
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+    groups:
+      cargo-non-major:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: cargo
+    directory: /packages/desktop
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 4
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+    groups:
+      cargo-non-major:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: cargo
+    directory: /packages/process-daemon
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 4
+    labels:
+      - dependencies
+    commit-message:
+      prefix: deps
+    groups:
+      cargo-non-major:
+        update-types:
+          - minor
+          - patch
+
+  # --- GitHub Actions ---
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+    commit-message:
+      prefix: ci

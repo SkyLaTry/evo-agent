@@ -159,7 +159,7 @@
     "gitlab-ai-provider": "6.25.1",
     "gray-matter": "4.0.3",
     "htmlparser2": "8.0.2",
-    "http-proxy-agent": "7.0.2",
+    "http-proxy-agent": "9.1.1",
     "https-proxy-agent": "7.0.6",
     "immer": "11.1.4",
     "jose": "6.0.11",

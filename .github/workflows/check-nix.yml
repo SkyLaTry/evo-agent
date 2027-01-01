@@ -45,7 +45,7 @@ jobs:
 
           # Hash/bun.lock bumps are maintenance edits (the upstream nix-hash bot was pruned), so only
           # Nix / hashes.json / Nix workflow edits run the full sandboxed desktop build.
-          if printf '%s\n' "$changed" | grep -Eq '^(flake\.(nix|lock)|nix/.*|\.github/nix-hashes/.*|\.github/workflows/(check-nix|bot-nix-hashes)\.yml)$'; then
+          if printf '%s\n' "$changed" | grep -Eq '^(flake\.(nix|lock)|nix/.*|\.github/nix-hashes/.*|\.github/workflows/check-nix\.yml)$'; then
             echo "build_desktop=true" >> "$GITHUB_OUTPUT"
           else
             echo "build_desktop=false" >> "$GITHUB_OUTPUT"

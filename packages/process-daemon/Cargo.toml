@@ -23,7 +23,7 @@ shell-words = "1.1"
 crossbeam-utils = "0.8"
 libc = "0.2"
 nix = { version = "0.32", features = ["poll", "process", "term", "user"] }
-sha2 = "0.10"
+sha2 = "0.11"
 
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.101.0", features = [

@@ -49,7 +49,7 @@ libc = "0.2"
 # WASAPI audio input (`rune::AudioInputStream` / `rune::list_audio_input_devices`).
 rune = { workspace = true, features = ["windows-media"] }
 # `Win32_Security` is required by `windows-sys` for `CreateJobObjectW` (`SECURITY_ATTRIBUTES`).
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Threading"] }
 
 [lints]
 workspace = true

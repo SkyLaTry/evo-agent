@@ -27,7 +27,7 @@ zstd = { version = "0.14", default-features = false }
 
 # Windows: how long a connect keeps sending its SYN (`TCP_MAXRTMS`, `client::reach`).
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = ["Win32_Networking_WinSock"] }
+windows-sys = { version = "0.101", features = ["Win32_Networking_WinSock"] }
 
 # In a browser the connection is the page's own: same-origin-credentials fetch for requests
 # (ureq-web) and a streamed fetch for the event stream.

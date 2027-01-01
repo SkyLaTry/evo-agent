@@ -130,7 +130,7 @@
     "miniflare": "4.20260708.1"
   },
   "dependencies": {
-    "@ai-sdk/provider": "3.0.19",
+    "@ai-sdk/provider": "4.0.43",
     "@effect/platform-node": "catalog:",
     "@effect/platform-node-shared": "catalog:",
     "@effect/sql-sqlite-bun": "catalog:",

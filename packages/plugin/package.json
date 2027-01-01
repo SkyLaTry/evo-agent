@@ -35,7 +35,7 @@
     "gui-experimental"
   ],
   "dependencies": {
-    "@ai-sdk/provider": "3.0.19",
+    "@ai-sdk/provider": "4.0.43",
     "@opencode/ai": "workspace:*",
     "@opencode/client": "workspace:*",
     "@opencode/protocol": "workspace:*",

@@ -30,7 +30,7 @@ import {
 // ast-grep-ignore: no-star-import
 import * as NodeChildProcess from "node:child_process"
 import { PassThrough } from "node:stream"
-import launch from "cross-spawn"
+import { spawn } from "cross-spawn"
 import { makeGlobalNode } from "./effect/app-node.js"
 import { filesystem, path } from "./effect/app-node-platform.js"
 import { Teardown } from "./teardown.js"
@@ -391,7 +391,7 @@ const makeCrossSpawnSpawner = Effect.gen(function* () {
       const exited = Deferred.makeUnsafe<readonly [code: number | null, signal: NodeJS.Signals | null]>()
       // cross-spawn throws instead of spawning when a line break would reach cmd.exe (for a .cmd or .bat on Windows),
       // which can't pass it on.
-      const launched = Result.try(() => launch(file, command.args.map(unwrap), opts))
+      const launched = Result.try(() => spawn(file, command.args.map(unwrap), opts))
       if (Result.isFailure(launched)) {
         resume(Effect.fail(toPlatformError("spawn", launched.failure as NodeJS.ErrnoException, command)))
         return
@@ -437,7 +437,7 @@ const makeCrossSpawnSpawner = Effect.gen(function* () {
       })
     })
 
-  const spawn = Effect.fnUntraced(function* (
+  const spawnManaged = Effect.fnUntraced(function* (
     command: ChildProcess.StandardCommand,
     opts: NodeChildProcess.SpawnOptions,
   ) {
@@ -566,7 +566,7 @@ const makeCrossSpawnSpawner = Effect.gen(function* () {
           const dir = yield* cwd(command.options)
 
           const [proc, closed, exited, stopOutput] = yield* Effect.acquireRelease(
-            spawn(command, {
+            spawnManaged(command, {
               cwd: dir,
               env: env(command.options),
               stdio: stdios(sin, sout, serr, extra),

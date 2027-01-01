@@ -153,7 +153,7 @@ win-install = { path = "../../crates/win-install", default-features = false }
 # and macOS uses `std::alloc::System` backed by `libmalloc` / `xzone_malloc` so Rust shares one
 # 16 KiB-scavenging heap with AppKit/CoreText/Metal instead of pinning 64 KiB–4 MiB mimalloc slices.
 [target.'cfg(all(not(target_arch = "wasm32"), not(any(target_os = "windows", target_os = "macos"))))'.dependencies]
-mimalloc = { version = "0.1", default-features = false }
+mimalloc = { version = "3.7", default-features = false }
 # X11 windowing, clipboard, and XWayland overlay support on Linux and the BSDs.
 rune = { workspace = true, features = ["x11"] }
 

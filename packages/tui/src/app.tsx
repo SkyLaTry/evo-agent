@@ -1083,7 +1083,7 @@ function App() {
       },
       {
         name: "mcp.list",
-        title: "MCP servers",
+        title: t(lang(), "app.mcpServers"),
         category: "Agent",
         slash: { name: "mcps", aliases: ["mcp"] },
         run: () => {
@@ -1285,7 +1285,7 @@ function App() {
           const value = rest.join(" ")
           const save = (mutate: Config.Update) =>
             config.update(mutate).catch((error) =>
-              toast.show({ title: "Failed to update voice", message: error.message, variant: "error" }),
+              toast.show({ title: t(lang(), "app.voiceUpdateFailed"), message: error.message, variant: "error" }),
             )
           switch ((head ?? "").toLowerCase()) {
             case "":
@@ -1371,7 +1371,7 @@ function App() {
             }
             case "test":
               await speak(value || "Hello from EVO.", config.data).catch((error) =>
-                toast.show({ title: "Voice failed", message: error.message, variant: "error" }),
+                toast.show({ title: t(lang(), "app.voiceFailed"), message: error.message, variant: "error" }),
               )
               return
             default:
@@ -1411,7 +1411,7 @@ function App() {
       },
       {
         name: "jepa.configure",
-        title: "JEPA world-model bridge",
+        title: t(lang(), "app.jepaBridge"),
         slash: { name: "jepa" },
         run: () => {
           const sessionID = route.data.type === "session" ? route.data.sessionID : undefined
@@ -1581,7 +1581,7 @@ function App() {
       },
       {
         name: "app.toggle.animations",
-        title: (config.data.animations ?? true) ? "Disable animations" : "Enable animations",
+        title: t(lang(), (config.data.animations ?? true) ? "app.toggleAnimations.on" : "app.toggleAnimations.off"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1595,7 +1595,7 @@ function App() {
       },
       {
         name: "app.toggle.file_context",
-        title: (config.data.prompt?.editor ?? true) ? "Disable file context" : "Enable file context",
+        title: t(lang(), (config.data.prompt?.editor ?? true) ? "app.toggleFileContext.on" : "app.toggleFileContext.off"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1609,7 +1609,7 @@ function App() {
       },
       {
         name: "app.toggle.diffwrap",
-        title: (config.data.diffs?.wrap ?? "word") === "word" ? "Disable diff wrapping" : "Enable diff wrapping",
+        title: t(lang(), (config.data.diffs?.wrap ?? "word") === "word" ? "app.toggleDiffWrap.on" : "app.toggleDiffWrap.off"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1626,7 +1626,7 @@ function App() {
       },
       {
         name: "app.toggle.paste_summary",
-        title: pasteSummaryEnabled() ? "Disable paste summary" : "Enable paste summary",
+        title: pasteSummaryEnabled() ? t(lang(), "app.togglePasteSummary.on") : t(lang(), "app.togglePasteSummary.off"),
         category: "System",
         palette: undefined,
         run: () => {
@@ -1636,6 +1636,18 @@ function App() {
             })
             .catch(toast.error)
           dialog.clear()
+        },
+      },
+      {
+        // The bind lives on the command (not the base-mode binding list) so the
+        // key works in every keymap mode — including inside open dialogs; the
+        // whole app, dialogs included, re-renders in the new language at once.
+        name: "app.language.toggle",
+        bind: "f7",
+        title: t(lang(), "app.language.toggle"),
+        category: "System",
+        run: () => {
+          void setAppLanguage(config, (config.data.language ?? "en") === "en" ? "ger" : "en").catch(toast.error)
         },
       },
     ].map(

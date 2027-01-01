@@ -337,7 +337,7 @@ export function FirstLaunchModels(props: {
           </text>
           <Show when={step() !== "downloading"}>
             <text fg={theme.text.muted} onMouseUp={skip}>
-              esc skip
+              {t(lang(), "onboarding.escSkip")}
             </text>
           </Show>
         </box>
@@ -449,7 +449,7 @@ export function FirstLaunchModels(props: {
 
         <Show when={dimensions().height >= 20 && (config.animations ?? true)}>
           <box height={2} flexShrink={0} />
-          <text fg={theme.text.muted}>↑↓ choose · enter select</text>
+          <text fg={theme.text.muted}>{t(lang(), "onboarding.navHint")}</text>
         </Show>
       </box>
     </box>

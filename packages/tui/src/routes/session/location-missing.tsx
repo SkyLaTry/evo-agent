@@ -18,6 +18,8 @@ export function SessionLocationMissing(props: { directory: string; projectID: st
   const client = useClient()
   const toast = useToast()
   const data = useData()
+  const langConfig = useConfig()
+  const lang = () => langConfig.data.language
 
   function open() {
     dialog.replace(() => (
@@ -46,12 +48,12 @@ export function SessionLocationMissing(props: { directory: string; projectID: st
               return result.directory
             })
             .catch((error) => {
-              toast.show({ title: "Creating workspace failed", message: errorMessage(error), variant: "error" })
+              toast.show({ title: t(lang(), "toast.workspaceCreateFailed"), message: errorMessage(error), variant: "error" })
               return undefined
             })
     if (!directory) return
     await client.api.session.move({ sessionID: props.sessionID, directory }).catch((error) => {
-      toast.show({ title: "Failed to move session", message: errorMessage(error), variant: "error" })
+      toast.show({ title: t(lang(), "toast.sessionMoveFailed"), message: errorMessage(error), variant: "error" })
     })
   }
 
@@ -69,16 +71,16 @@ export function SessionLocationUnavailable(props: { directory: string; onMove: (
     <SessionQuestion
       id="session.location-missing"
       group="Session recovery"
-      choicesLabel="Recovery actions"
+      choicesLabel={t(lang(), "location.recoveryActions")}
       instance={props.directory}
-      title="Session location unavailable"
+      title={t(lang(), "location.unavailableTitle")}
       body={
         <box paddingLeft={1} gap={1}>
           <text fg={theme.text.muted}>{directory()}</text>
           <text fg={theme.text.base}>{t(lang(), "location.chooseDirectory")}</text>
         </box>
       }
-      options={{ move: "Choose directory" }}
+      options={{ move: t(lang(), "location.chooseDirectoryOption") }}
       onSelect={props.onMove}
     />
   )

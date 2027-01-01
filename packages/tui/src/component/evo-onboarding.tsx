@@ -13,7 +13,13 @@ import { useTerminalDimensions } from "../util/terminal-dimensions"
 import { t } from "../i18n"
 
 type Step = "connect" | "validating" | "add" | "name" | "ready"
-const STEPS = ["Connect", "Validate", "More", "Name", "Ready"] as const
+const STEP_KEYS = [
+  "onboarding.step.connect",
+  "onboarding.step.validate",
+  "onboarding.step.more",
+  "onboarding.step.name",
+  "onboarding.step.ready",
+] as const
 const STEP_INDEX: Record<Step, number> = { connect: 0, validating: 1, add: 2, name: 3, ready: 4 }
 
 type Choice = { label: string; hint?: string; run: () => void }
@@ -61,9 +67,9 @@ export function EvoxOnboarding(props: { onDone: (result: { name?: string; skippe
   const openName = () => {
     dialog.replace(() => (
       <DialogPrompt
-        title="What should I call you?"
-        subtitle="Only used for EVO's greeting; you can change it later."
-        placeholder="Name (optional)"
+        title={t(lang(), "onboarding.name.heading")}
+        subtitle={t(lang(), "onboarding.name.prompt.subtitle")}
+        placeholder={t(lang(), "onboarding.name.prompt.placeholder")}
         value={name()}
         onCancel={() => {
           dialog.clear()
@@ -116,30 +122,30 @@ export function EvoxOnboarding(props: { onDone: (result: { name?: string; skippe
     switch (step()) {
       case "connect":
         return [
-          { label: "Connect a provider", hint: "/connect", run: connect },
-          { label: "Use free models", hint: "start now", run: () => setStep("validating") },
-          { label: "Skip for now", run: skip },
+          { label: t(lang(), "onboarding.connect.provider"), hint: "/connect", run: connect },
+          { label: t(lang(), "onboarding.connect.free"), hint: t(lang(), "onboarding.connect.free.hint"), run: () => setStep("validating") },
+          { label: t(lang(), "onboarding.connect.skipNow"), run: skip },
         ]
       case "validating":
         return [
-          ...(failed() ? [{ label: "Try again", run: () => setStep("connect") }] : []),
-          { label: validated() ? "Continue" : "Skip validation", run: () => setStep("add") },
+          ...(failed() ? [{ label: t(lang(), "onboarding.validating.retry"), run: () => setStep("connect") }] : []),
+          { label: validated() ? t(lang(), "onboarding.validating.continue") : t(lang(), "onboarding.validating.skipValidation"), run: () => setStep("add") },
         ]
       case "add":
         return [
-          { label: "Continue", run: () => setStep("name") },
-          { label: "Connect another provider", run: connect },
-          { label: "Skip", run: () => setStep("ready") },
+          { label: t(lang(), "onboarding.validating.continue"), run: () => setStep("name") },
+          { label: t(lang(), "onboarding.add.another"), run: connect },
+          { label: t(lang(), "onboarding.add.skip"), run: () => setStep("ready") },
         ]
       case "name":
         return [
-          { label: "Set a name", run: openName },
-          { label: "Skip", run: () => setStep("ready") },
+          { label: t(lang(), "onboarding.name.set"), run: openName },
+          { label: t(lang(), "onboarding.add.skip"), run: () => setStep("ready") },
         ]
       case "ready":
         return [
-          { label: "Start coding", run: finish },
-          { label: "Change name", run: openName },
+          { label: t(lang(), "onboarding.ready.start"), run: finish },
+          { label: t(lang(), "onboarding.ready.changeName"), run: openName },
         ]
     }
   })
@@ -165,15 +171,19 @@ export function EvoxOnboarding(props: { onDone: (result: { name?: string; skippe
   const heading = () => {
     switch (step()) {
       case "connect":
-        return "Connect a provider, or start with the free models"
+        return t(lang(), "onboarding.connect.heading")
       case "validating":
-        return failed() ? "I could not confirm the connection" : "Checking your connection"
+        return failed() ? t(lang(), "onboarding.validating.failedHeading") : t(lang(), "onboarding.validating.checking")
       case "add":
-        return connections() > 0 ? `${connections()} provider connection${connections() === 1 ? "" : "s"} ready` : "More providers?"
+        return connections() > 0
+          ? t(lang(), connections() === 1 ? "onboarding.connections.ready.one" : "onboarding.connections.ready.other", { count: String(connections()) })
+          : t(lang(), "onboarding.add.heading")
       case "name":
-        return "What should I call you?"
+        return t(lang(), "onboarding.name.heading")
       case "ready":
-        return name() ? `Ready when you are, ${name()}` : "Ready when you are"
+        return name()
+          ? t(lang(), "onboarding.ready.heading.named", { name: name()! })
+          : t(lang(), "onboarding.ready.heading")
     }
   }
 
@@ -182,21 +192,21 @@ export function EvoxOnboarding(props: { onDone: (result: { name?: string; skippe
       <box width="100%" maxWidth={72}>
         <box flexDirection="row" justifyContent="space-between" gap={2}>
           <text fg={theme.text.base}>
-            <b>Welcome to EVO</b>
+            <b>{t(lang(), "onboarding.welcome")}</b>
           </text>
           <text fg={theme.text.muted} onMouseUp={skip}>
-            esc skip
+            {t(lang(), "onboarding.escSkip")}
           </text>
         </box>
         <box height={1} flexShrink={0} />
         <box flexDirection="row" gap={1} flexWrap="wrap">
-          <For each={STEPS}>
-            {(label, index) => (
+          <For each={STEP_KEYS}>
+            {(key, index) => (
               <text
                 fg={index() <= STEP_INDEX[step()] ? theme.text.base : theme.text.muted}
                 wrapMode="none"
               >
-                {index() === STEP_INDEX[step()] ? "●" : index() < STEP_INDEX[step()] ? "✓" : "○"} {label}
+                {index() === STEP_INDEX[step()] ? "●" : index() < STEP_INDEX[step()] ? "✓" : "○"} {t(lang(), key)}
               </text>
             )}
           </For>
@@ -213,7 +223,7 @@ export function EvoxOnboarding(props: { onDone: (result: { name?: string; skippe
               fallback={
                 <box flexDirection="row" gap={1}>
                   <Spinner color={validated() ? theme.text.feedback.success.base : theme.text.muted}>
-                    {validated() ? "Connected" : "Waiting for the provider…"}
+                    {validated() ? t(lang(), "onboarding.validating.connected") : t(lang(), "onboarding.validating.waiting")}
                   </Spinner>
                 </box>
               }
@@ -226,23 +236,23 @@ export function EvoxOnboarding(props: { onDone: (result: { name?: string; skippe
             <box border={["left"]} borderColor={theme.border.base} paddingLeft={2} flexDirection="column">
               <text fg={theme.text.muted}>
                 {connections() > 0
-                  ? `${connections()} provider connection${connections() === 1 ? "" : "s"} · ${models().length} models`
-                  : `Free models · ${models().length} available`}
+                  ? t(lang(), "onboarding.connections.summary", { connections: String(connections()), models: String(models().length) })
+                  : t(lang(), "onboarding.free.summary", { models: String(models().length) })}
               </text>
               <text fg={theme.text.muted}>
-                Type a message below, use /models to switch, /help for every command.
+                {t(lang(), "onboarding.ready.tips")}
               </text>
-              <text fg={theme.text.muted}>RLM is opt-in per session with /rlm.</text>
+              <text fg={theme.text.muted}>{t(lang(), "onboarding.ready.rlm")}</text>
             </box>
           </Match>
           <Match when={step() === "connect" || step() === "add" || step() === "name"}>
             <box height={1} flexShrink={0} />
             <text fg={theme.text.muted} wrapMode="word">
               {step() === "connect"
-                ? "EVO talks to any OpenAI-compatible or native provider; free OpenCode models work without a key."
+                ? t(lang(), "onboarding.connect.desc")
                 : step() === "add"
-                  ? "You can connect more now or later from /connect."
-                  : "A name is optional and stays on this machine."}
+                  ? t(lang(), "onboarding.add.desc")
+                  : t(lang(), "onboarding.name.desc")}
             </text>
           </Match>
         </Switch>
@@ -277,7 +287,7 @@ export function EvoxOnboarding(props: { onDone: (result: { name?: string; skippe
         </box>
         <Show when={dimensions().height >= 20 && animations()}>
           <box height={2} flexShrink={0} />
-          <text fg={theme.text.muted}>↑↓ choose · enter select</text>
+          <text fg={theme.text.muted}>{t(lang(), "onboarding.navHint")}</text>
         </Show>
       </box>
     </box>

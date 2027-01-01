@@ -224,9 +224,9 @@ export function DialogSelect<T>(props: DialogSelectProps<T>) {
     if (dimensions().width < 40) return []
     if (props.footerHints !== undefined || (props.actions?.length ?? 0) > 0) return []
     return [
-      { title: "Move", label: "↑↓", side: "left" as const, group: "secondary" as const },
-      { title: "Select", label: "enter", side: "left" as const, group: "secondary" as const },
-      { title: "Close", label: "esc", side: "left" as const, group: "secondary" as const },
+      { title: t(lang(), "dialog.hintMove"), label: "↑↓", side: "left" as const, group: "secondary" as const },
+      { title: t(lang(), "dialog.hintSelect"), label: "enter", side: "left" as const, group: "secondary" as const },
+      { title: t(lang(), "dialog.hintClose"), label: "esc", side: "left" as const, group: "secondary" as const },
     ]
   })
   const visibleActions = createMemo(() => [

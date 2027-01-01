@@ -1026,7 +1026,7 @@ export function Session(props: {
   }
   const reorderQueued = (inboxID: string, direction: "up" | "down") => {
     void client.api.experimental.session.inbox.reorder({ sessionID, inboxID, direction }).catch((error) =>
-      toast.show({ title: "Failed to reorder queued prompt", message: errorMessage(error), variant: "error" }),
+      toast.show({ title: t(lang(), "toast.queueReorderFailed"), message: errorMessage(error), variant: "error" }),
     )
   }
   const moveImproveEntry = (id: string, direction: "up" | "down") => {

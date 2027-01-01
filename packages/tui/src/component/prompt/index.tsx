@@ -423,7 +423,7 @@ export function Prompt(props: PromptProps) {
           if (!sessionID) {
             setPendingDirectory(directory)
             const location = await client.api.location.get({ location: { directory } }).catch((error) => {
-              toast.show({ title: "Failed to change directory", message: errorMessage(error), variant: "error" })
+              toast.show({ title: t(lang(), "toast.chdirFailed"), message: errorMessage(error), variant: "error" })
               return undefined
             })
             if (!location) {
@@ -440,7 +440,7 @@ export function Prompt(props: PromptProps) {
             (error) => error,
           )
           if (error) {
-            toast.show({ title: "Failed to change directory", message: errorMessage(error), variant: "error" })
+            toast.show({ title: t(lang(), "toast.chdirFailed"), message: errorMessage(error), variant: "error" })
             return
           }
           if (sourceProjectID) directoryRecents.touch(sourceProjectID, directory)
@@ -448,7 +448,7 @@ export function Prompt(props: PromptProps) {
       },
       {
         id: "session.rlm",
-        title: "RLM mode or subagent depth",
+        title: t(lang(), "prompt.rlmDepth"),
         slash: { name: "rlm", arguments: true },
         run: async (input) => {
           const sessionID = props.sessionID
@@ -473,7 +473,7 @@ export function Prompt(props: PromptProps) {
               (error) => error,
             )
             if (error) {
-              toast.show({ title: "Failed to update RLM", message: errorMessage(error), variant: "error" })
+              toast.show({ title: t(lang(), "toast.rlmUpdateFailed"), message: errorMessage(error), variant: "error" })
               return
             }
             toast.show({ variant: "success", message: success })
@@ -537,7 +537,7 @@ export function Prompt(props: PromptProps) {
             (error) => error,
           )
           if (error) {
-            toast.show({ title: "Failed to update sources", message: errorMessage(error), variant: "error" })
+            toast.show({ title: t(lang(), "toast.sourcesUpdateFailed"), message: errorMessage(error), variant: "error" })
             return
           }
           toast.show({
@@ -832,7 +832,7 @@ export function Prompt(props: PromptProps) {
       if (!improved) throw new Error("the model returned no text")
       applyImprovedText(improved)
     } catch (error) {
-      toast.show({ title: "Could not improve the input", message: errorMessage(error), variant: "error" })
+      toast.show({ title: t(lang(), "toast.improveFailed"), message: errorMessage(error), variant: "error" })
     } finally {
       setImproving(false)
     }
@@ -893,7 +893,7 @@ export function Prompt(props: PromptProps) {
       applyImprovedText(improved)
       markImproveApplied(sessionID, entry.id, text)
     } catch (error) {
-      toast.show({ title: "Could not improve the input", message: errorMessage(error), variant: "error" })
+      toast.show({ title: t(lang(), "toast.improveFailed"), message: errorMessage(error), variant: "error" })
       removeImprove(sessionID, entry.id)
     } finally {
       setImproving(false)
@@ -1131,7 +1131,7 @@ export function Prompt(props: PromptProps) {
               data.location.default().directory ||
               paths.cwd,
           }).catch((error) => {
-            toast.show({ title: "Failed to open editor", message: errorMessage(error), variant: "error" })
+            toast.show({ title: t(lang(), "toast.editorOpenFailed"), message: errorMessage(error), variant: "error" })
           })
           if (!content) return
           const normalized = normalizePromptContent(content)

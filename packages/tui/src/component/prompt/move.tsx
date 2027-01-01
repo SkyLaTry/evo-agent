@@ -60,7 +60,7 @@ export function usePromptMove(input: { projectID: () => string | undefined; sess
       setDestination(undefined)
       setProgress(undefined)
       setCreating(false)
-      toast.show({ title: "Creating workspace failed", message: errorMessage(err), variant: "error" })
+      toast.show({ title: t(lang(), "toast.workspaceCreateFailed"), message: errorMessage(err), variant: "error" })
       return
     }
   }

@@ -136,8 +136,14 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   carries the same 🔊 glyph for its session. The app language (`language` in
   `cli.json`, EN default or GER) switches from the clickable EN/GER indicator
   in the bottom-left corner of the empty/new-session screen (the home
-  footer, not the composer), from `/language [en|ger]`, or from the App
-  language setting, and applies to the whole app from that point on; the
+  footer, not the composer), from `/language [en|ger]`, from **F7**
+  (`app.language.toggle` — bound on the command in the global command layer,
+  so it fires in every keymap mode including inside open dialogs), or from
+  the App language setting, and applies to the whole app from that point on;
+  the config store is reactive, so an open dialog re-renders in the new
+  language immediately (verified live in both trees). The first-launch
+  onboarding flow, the model gate, the HF search and the modal chrome are
+  fully translated (EN+GER, completeness-tested); the
   shared `packages/tui/src/i18n.ts` catalog (via `t(language, key, params?)`)
   drives every TUI surface — all dialogs, keymap/hotkey and palette titles,
   toasts, help panels, the home tagline, the composer placeholder and the

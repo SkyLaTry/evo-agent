@@ -49,9 +49,12 @@ function previewBuildNumber() {
 
 const bot = ["actions-user", "opencode", "opencode-agent[bot]"]
 const teamPath = path.resolve(import.meta.dir, "../../../.github/TEAM_MEMBERS")
+// TEAM_MEMBERS is optional: EVO pruned the upstream governance file, and the
+// list only feeds release-note author thanks — a missing file means an empty list.
 const team = [
   ...(await Bun.file(teamPath)
     .text()
+    .catch(() => "")
     .then((x) => x.split(/\r?\n/).map((x) => x.trim()))
     .then((x) => x.filter((x) => x && !x.startsWith("#")))),
   ...bot,

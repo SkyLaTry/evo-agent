@@ -1,0 +1,173 @@
+name: release-binaries
+
+# Attaches prebuilt standalone binaries + the one-liner installers to a release,
+# so end-users can install EVO without Bun, git, or a build step:
+#   Windows (PowerShell): irm https://github.com/SkyLaTry/evo-agent/releases/latest/download/install.ps1 | iex
+#   Linux / macOS (bash): curl -fsSL https://github.com/SkyLaTry/evo-agent/releases/latest/download/install.sh | bash
+#
+# Triggers:
+#   - a published release (the normal flow: create the release, publish, binaries land on it)
+#   - manual dispatch for a tag (retro-fits binaries onto an existing tag; creates the release if missing)
+#
+# The source-build install path (bun run script/install-evo.ts) is unaffected and stays
+# the path the Yodia app uses to update its managed EVO tree.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach binaries to, e.g. v2.6.9"
+        required: true
+        type: string
+      notes:
+        description: "Notes for latest.json when the release has none (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-binaries-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: build ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: true
+      matrix:
+        # Bun cross-compiles every target from the Linux runner; the native
+        # per-platform deps (@lydell/node-pty, @parcel/watcher, ffi-rs, ...) ship
+        # as prebuilds and are fetched for all OSes.
+        target: [windows-x64, windows-arm64, linux-x64, linux-arm64, darwin-arm64, darwin-x64]
+    steps:
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${GITHUB_REF_NAME:-}"
+          if [ "${GITHUB_EVENT_NAME}" != "release" ] || [ -z "$TAG" ]; then
+            TAG="$INPUT_TAG"
+          fi
+          case "$TAG" in
+            v*) ;;
+            ?*) TAG="v$TAG" ;;
+            *)
+              echo "No release tag: run via a published release, or pass inputs.tag (e.g. v2.6.9)." >&2
+              exit 1
+              ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build ${{ matrix.target }}
+        working-directory: packages/cli
+        env:
+          OPENCODE_CHANNEL: evo
+          OPENCODE_VERSION: ${{ steps.tag.outputs.version }}
+          OPENCODE_TARGET: ${{ matrix.target }}
+        run: bun run script/build.ts --skip-web-ui --outdir=dist
+
+      - name: Stage release asset
+        id: stage
+        run: |
+          set -euo pipefail
+          TARGET="${{ matrix.target }}"
+          EXT=""
+          case "$TARGET" in windows-*) EXT=".exe" ;; esac
+          SRC="packages/cli/dist/cli-$TARGET/bin/opencode$EXT"
+          test -f "$SRC" || { echo "Build output missing: $SRC" >&2; exit 1; }
+          cp "$SRC" "evo-$TARGET$EXT"
+          echo "asset=evo-$TARGET$EXT" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: evo-${{ matrix.target }}
+          path: ${{ steps.stage.outputs.asset }}
+          if-no-files-found: error
+
+  publish:
+    name: attach binaries to the release
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Resolve release tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${GITHUB_REF_NAME:-}"
+          if [ "${GITHUB_EVENT_NAME}" != "release" ] || [ -z "$TAG" ]; then
+            TAG="$INPUT_TAG"
+          fi
+          case "$TAG" in
+            v*) ;;
+            ?*) TAG="v$TAG" ;;
+            *)
+              echo "No release tag: run via a published release, or pass inputs.tag (e.g. v2.6.9)." >&2
+              exit 1
+              ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: evo-*
+          path: release
+          merge-multiple: true
+
+      - name: Checksums, latest.json, upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_NOTES: ${{ inputs.notes }}
+        run: |
+          set -euo pipefail
+          cd release
+          TAG="${{ steps.tag.outputs.tag }}"
+          VERSION="${{ steps.tag.outputs.version }}"
+          REPO="$GITHUB_REPOSITORY"
+
+          # The installers ship as release assets so the one-liner URLs resolve
+          # (releases/latest/download/install.ps1 / install.sh).
+          cp ../script/installers/install.ps1 ../script/installers/install.sh .
+
+          sha256sum evo-* install.ps1 install.sh > SHA256SUMS
+
+          # latest.json drives the Yodia app's EVO update check; keep a
+          # release-provided one, otherwise generate the minimal shape.
+          if ! gh release download "$TAG" --repo "$REPO" -p latest.json -D . >/dev/null 2>&1; then
+            NOTES="${INPUT_NOTES:-EVO $VERSION - prebuilt standalone binaries for Windows, Linux and macOS.}"
+            python3 -c 'import json,sys; json.dump({"version": sys.argv[1], "notes": sys.argv[2]}, open("latest.json", "w"), indent=2)' "$VERSION" "$NOTES"
+          fi
+
+          if ! gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$REPO" --target "${{ github.sha }}" --title "EVO $VERSION" --notes "EVO $VERSION"
+          fi
+
+          gh release upload "$TAG" --repo "$REPO" --clobber evo-* SHA256SUMS install.ps1 install.sh latest.json
+
+          echo "Release $TAG assets:"
+          gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name'

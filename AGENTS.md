@@ -17,10 +17,21 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   defaults. Do not rename `@opencode/*` packages or `opencode`
   integration IDs — user-visible branding only.
 - Keep MIT `LICENSE` verbatim; fork attribution lives in `NOTICE-EVO.md`.
-- Installed command: `evo` via `bun run script/install-evo.ts`. It uses the
-  `evo` XDG namespace and channel (own config, database, service, TUI state)
-  and never touches the installed `opencode`; migrating providers is a
-  one-time copy into `~/.config/evo`.
+- Installed command: `evo`, two distribution paths with one layout
+  (`~/.local/lib/evo/bin/evo` + `~/.local/bin/evo` link; Windows:
+  `%USERPROFILE%\.local\…`): (1) **standalone release binaries** —
+  `script/installers/install.ps1` / `install.sh` (checksum-verified
+  one-liners, `irm …/releases/latest/download/install.ps1 | iex` /
+  `curl …/install.sh | bash`); `.github/workflows/release-binaries.yml`
+  cross-compiles all six targets (win/linux/darwin × x64/arm64) and attaches
+  binaries + `SHA256SUMS` + installers + `latest.json` to each release
+  (windows-x64 run-verified under Wine 2027-01-01); (2) **source build** via
+  `bun run script/install-evo.ts` — the path the Yodia app's EVO update runs.
+  Both use the `evo` XDG namespace and channel (own config, database,
+  service, TUI state) and never touch the installed `opencode`; migrating
+  providers is a one-time copy into `~/.config/evo`. The built-in
+  `evo upgrade` targets the upstream OpenCode update API and does not know
+  EVO channels — standalone updates go through the installers again.
 - Shell and PTY commands get EVO identity markers only: `EVO=1`,
   `AI_AGENT=evo` (forced, even from a parent shell that set another agent),
   `EVO_SESSION_ID`, and `EVO_TERMINAL=1` — set in

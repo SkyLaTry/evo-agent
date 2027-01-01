@@ -7,6 +7,12 @@ updates:
   # --- bun workspace (root) ---
   - package-ecosystem: bun
     directory: /
+    ignore:
+      # 3.x peers solid-js ^2.0.0; the catalog pins solid-js 1.9.17. Bumping
+      # this pulls @solid-primitives/utils@7 -> solid-js/internal, which breaks
+      # the site build. Revisit when solid-js 2 is adopted deliberately.
+      - dependency-name: "@solid-primitives/event-listener"
+        versions: ["3.x"]
     schedule:
       interval: weekly
       day: monday

@@ -81,7 +81,7 @@
   "devDependencies": {
     "@tsconfig/bun": "catalog:",
     "@types/bun": "catalog:",
-    "@types/qrcode": "1.5.5",
+    "@types/qrcode": "1.5.6",
     "@typescript/native": "catalog:",
     "fast-check": "catalog:"
   }

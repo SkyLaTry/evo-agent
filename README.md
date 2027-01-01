@@ -24,28 +24,45 @@ product, licensed **AGPL-3.0-or-later**. See `NOTICE.md` and Yodia
 
 ## Install
 
-**Standalone (recommended — no Bun, no git, no build step).** Prebuilt,
-self-contained binaries for Windows (x64, ARM64), Linux (x64, arm64) and
-macOS (x64, arm64) ship with every release.
+**One command — the full local-AI stack (recommended).** Installs EVO *and*
+the [Yodia Smart Router](https://github.com/SkyLaTry/yodia-smart-router)
+(local models), downloads the inference engine matched to your GPU
+(CUDA > Vulkan > CPU) and starts + autostarts the router. EVO then detects
+local models automatically — nothing else to do.
 
 Windows — in PowerShell:
 
 ```powershell
-irm https://github.com/SkyLaTry/evo-agent/releases/latest/download/install.ps1 | iex
+irm https://github.com/SkyLaTry/evo-agent/releases/latest/download/install-fullstack.ps1 | iex
 ```
 
 Linux / macOS — in bash:
 
 ```sh
+curl -fsSL https://github.com/SkyLaTry/evo-agent/releases/latest/download/install-fullstack.sh | bash
+```
+
+macOS note: the router installs, but the engine CDN has no macOS packs yet —
+point `YSR_LLAMA_SERVER` at your own llama-server or use LM Studio/Ollama.
+
+**EVO only (no local router).** Prebuilt, self-contained binary; no Bun,
+git or build step:
+
+```powershell
+irm https://github.com/SkyLaTry/evo-agent/releases/latest/download/install.ps1 | iex
+```
+
+```sh
 curl -fsSL https://github.com/SkyLaTry/evo-agent/releases/latest/download/install.sh | bash
 ```
 
-The installers verify the download against `SHA256SUMS`, install to
+The installers verify every download against `SHA256SUMS`, install to
 `~/.local/bin/evo` (Windows: `%USERPROFILE%\.local\bin\evo.exe`) and add it
 to your PATH. Pin a version with `EVO_VERSION` / `$env:EVO_VERSION`. The
-Windows binary is not code-signed: on the first start SmartScreen may show
-"More info" → "Run anyway". Cryptographic provenance (Sigstore signatures,
-build attestations) and verification commands: `docs/EVO-SIGNING.md`.
+Windows binaries are not code-signed: on the first start SmartScreen may
+show "More info" → "Run anyway". Cryptographic provenance (Sigstore
+signatures, build attestations) and verification commands:
+`docs/EVO-SIGNING.md`.
 
 **From source (development).** Requirements: [Bun](https://bun.sh) 1.4.4+.
 
@@ -74,11 +91,11 @@ message, `shift+enter` for a newline, `F1` for the hotkey menu, and
 
 EVO detects a running [Yodia Smart Router](https://github.com/SkyLaTry/yodia-smart-router)
 (`ysr`) automatically — a local-first, OpenAI-compatible router for GGUF
-models on your own hardware. Start it (`ysr serve`, default
-`http://127.0.0.1:18765`) and its models appear under the provider
-`yodia-smart-router` in the model picker; no EVO-side setup is needed.
-Windows install: `install.ps1` from the YSR repository (Node.js ≥ 20
-required); Linux/macOS: `install.sh`.
+models on your own hardware. The full-stack install above sets it up for
+you; standalone, the YSR repository ships prebuilt `ysr` binaries (no
+Node.js needed) plus `install.ps1` / `install.sh`. Start the router
+(`ysr serve`, default `http://127.0.0.1:18765`) and its models appear under
+the provider `yodia-smart-router` in the model picker.
 
 ## Configuration
 

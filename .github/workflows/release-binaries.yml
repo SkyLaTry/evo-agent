@@ -159,10 +159,11 @@ jobs:
           REPO="$GITHUB_REPOSITORY"
 
           # The installers ship as release assets so the one-liner URLs resolve
-          # (releases/latest/download/install.ps1 / install.sh).
-          cp ../script/installers/install.ps1 ../script/installers/install.sh .
+          # (releases/latest/download/install.ps1 / install.sh / install-fullstack.*).
+          cp ../script/installers/install.ps1 ../script/installers/install.sh \
+             ../script/installers/install-fullstack.ps1 ../script/installers/install-fullstack.sh .
 
-          sha256sum evo-* install.ps1 install.sh > SHA256SUMS
+          sha256sum evo-* install*.ps1 install*.sh > SHA256SUMS
 
           # latest.json drives the Yodia app's EVO update check; keep a
           # release-provided one, otherwise generate the minimal shape.
@@ -175,7 +176,7 @@ jobs:
             gh release create "$TAG" --repo "$REPO" --target "${{ github.sha }}" --title "EVO $VERSION" --notes "EVO $VERSION"
           fi
 
-          gh release upload "$TAG" --repo "$REPO" --clobber evo-* SHA256SUMS install.ps1 install.sh latest.json
+          gh release upload "$TAG" --repo "$REPO" --clobber evo-* SHA256SUMS install*.ps1 install*.sh latest.json
 
           echo "Release $TAG assets:"
           gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name'

@@ -9,7 +9,8 @@ untampered — and what EVO signing does and does not cover.
 |---|---|
 | `evo-<os>-<arch>[.exe]` | Standalone binaries (windows/linux/darwin × x64/arm64) |
 | `SHA256SUMS` | Checksum manifest for all binaries + installers |
-| `install.ps1` / `install.sh` | One-liner installers (verify downloads against `SHA256SUMS` themselves) |
+| `install.ps1` / `install.sh` | One-liner installers (EVO only) |
+| `install-fullstack.ps1` / `install-fullstack.sh` | One-command full stack: EVO + Yodia Smart Router + GPU-matched engine + autostart |
 | `latest.json` | Version + notes (read by the Yodia app's update check) |
 | `evo-agent-<version>-src.tar.gz` | Source snapshot of the tag |
 | `*.sigstore.json` | Sigstore signature bundles (added by the `sign-assets` workflow) |
@@ -29,9 +30,10 @@ sha256sum -c SHA256SUMS
 ### 2. Sigstore signatures (keyless, on demand)
 
 The `sign-assets` workflow (Actions → sign-assets → Run workflow, tag input)
-signs `SHA256SUMS`, both installers and the source tarball with a short-lived
-certificate bound to **this repository's workflow identity** (GitHub OIDC),
-logged in the public [Rekor transparency log](https://log.sigstore.dev).
+signs `SHA256SUMS`, all four installers and the source tarball with a
+short-lived certificate bound to **this repository's workflow identity**
+(GitHub OIDC), logged in the public
+[Rekor transparency log](https://log.sigstore.dev).
 Verify (needs [cosign](https://github.com/sigstore/cosign)):
 
 ```sh

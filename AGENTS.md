@@ -25,7 +25,11 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   `curl …/install.sh | bash`); `.github/workflows/release-binaries.yml`
   cross-compiles all six targets (win/linux/darwin × x64/arm64) and attaches
   binaries + `SHA256SUMS` + installers + `latest.json` to each release
-  (windows-x64 run-verified under Wine 2027-01-01); (2) **source build** via
+  `(windows-x64 run-verified under Wine 2027-01-01); (1b) **full stack** —
+  `script/installers/install-fullstack.ps1` / `install-fullstack.sh` (one
+  command: EVO + the `ysr` binary from yodia-smart-router releases +
+  GPU-matched engine via `ysr engine update` + autostart/detached start +
+  health check; run-verified 2027-01-01, E2E on both platforms); (2) **source build** via
   `bun run script/install-evo.ts` — the path the Yodia app's EVO update runs.
   Both use the `evo` XDG namespace and channel (own config, database,
   service, TUI state) and never touch the installed `opencode`; migrating

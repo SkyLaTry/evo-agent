@@ -27,7 +27,7 @@ import { createRoutes } from "../src/routes"
 // The link over Iroh, offline: the home binds on loopback with no relays or address lookup, and a second endpoint of
 // the same binding, standing in for the worker, dials the home key at the home's bound address.
 
-const ALPN = Array.from(new TextEncoder().encode("opencode-link/1"))
+const ALPN = new TextEncoder().encode("opencode-link/1")
 
 /** Deterministic read boundaries, without a native stream coalescing or splitting the fixture. */
 const reading = (chunks: number[][]) => {
@@ -37,7 +37,7 @@ const reading = (chunks: number[][]) => {
   return Iroh.carrier(
     {
       recv: {
-        read: async () => chunks.shift() ?? [],
+        read: async () => Uint8Array.from(chunks.shift() ?? []),
         readExact: unused,
         readToEnd: unused,
         id: unused,
@@ -175,20 +175,20 @@ const workerEndpoint = Effect.fnUntraced(function* (home: Endpoint, seed?: Uint8
   const builder = binding.Endpoint.builder()
   builder.applyMinimal()
   builder.bindAddr("127.0.0.1:0")
-  if (seed) builder.secretKey(Array.from(seed))
+  if (seed) builder.secretKey(seed)
   const endpoint = yield* Effect.acquireRelease(
     Effect.promise(() => builder.bind()),
     (endpoint) => Effect.promise(() => endpoint.close()),
   )
   return (key: Uint8Array) =>
     Effect.gen(function* () {
-      const address = new binding.EndpointAddr(binding.EndpointId.fromBytes(Array.from(key)), null, home.boundSockets())
+      const address = new binding.EndpointAddr(binding.EndpointId.fromBytes(key), null, home.boundSockets())
       const connection = yield* Effect.acquireRelease(
         Effect.promise(() => endpoint.connect(address, ALPN)),
-        (connection) => Effect.sync(() => connection.close(0n, [])),
+        (connection) => Effect.sync(() => connection.close(0n, new Uint8Array(0))),
       )
       const stream = yield* Effect.promise(() => connection.openBi())
-      return { connection, carrier: Iroh.carrier(stream, () => connection.close(0n, [])) }
+      return { connection, carrier: Iroh.carrier(stream, () => connection.close(0n, new Uint8Array(0))) }
     })
 })
 

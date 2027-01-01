@@ -13,7 +13,7 @@ import { Machines } from "./machines.js"
 // keep-alive (every 5 s) and idle timeout (30 s) take the place of the route's ping: a dead peer is noticed within
 // 30 s, where the route takes 30 to 60.
 
-const ALPN = Array.from(new TextEncoder().encode("opencode-link/1"))
+const ALPN = new TextEncoder().encode("opencode-link/1")
 /** How much one read asks the binding for: it copies every byte through a JavaScript array, so reads stay this size. */
 const CHUNK = 64 * 1024
 /** As on the WebSocket route: handshakes in progress at once, and how long a stranger may take to open its stream. */
@@ -25,6 +25,8 @@ const STALL = "60 seconds"
 const CLOSING = "5 seconds"
 /** The WebSocket route's close: policy violation, no reason, for every connection the home ends. */
 const CLOSE = 1008n
+/** Empty close reason: iroh 2 takes `Uint8Array`, and a policy-violation close carries no reason. */
+const NO_REASON = new Uint8Array(0)
 
 /**
  * Only for tests, as `Link.Fixed` is: `offline` binds on loopback with no relays and no address lookup, `load` stands
@@ -55,7 +57,7 @@ export const listen = Effect.fn("Iroh.listen")(function* (admit: Effect.Effect<b
   const services = yield* Effect.context<Machines.Service | Identity.Service>()
   const binding = yield* Effect.tryPromise(() => testing.load())
   if (!binding) return yield* Effect.fail(new Error("no Iroh build for this platform"))
-  const seed = Array.from(yield* identity.seed())
+  const seed = yield* identity.seed()
   const builder = yield* Effect.try(() => {
     const builder = binding.Endpoint.builder()
     configureBuilder(builder, binding, testing.offline, options?.relays)
@@ -125,15 +127,15 @@ const serve = (incoming: Incoming, handshakes: Semaphore.Semaphore, admit: Effec
             Effect.tryPromise(async (signal) => {
               const connection = await (await incoming.accept()).connect()
               // The native handshake keeps running after Effect abandons it.
-              if (signal.aborted) connection.close(CLOSE, [])
+              if (signal.aborted) connection.close(CLOSE, NO_REASON)
               return connection
             }).pipe(Effect.timeout(DEADLINE)),
-            (connection) => Effect.sync(() => connection.close(CLOSE, [])),
+            (connection) => Effect.sync(() => connection.close(CLOSE, NO_REASON)),
           )
           const stream = yield* Effect.tryPromise(() => connection.acceptBi()).pipe(Effect.timeout(DEADLINE))
           return yield* Link.serve(
             {
-              ...carrier(stream, () => connection.close(CLOSE, [])),
+              ...carrier(stream, () => connection.close(CLOSE, NO_REASON)),
               describe: () => {
                 // Iroh selects one path per remote key, not per connection: when a worker dials again while its old
                 // connection is still open (a restart, or a redial before the idle timeout), the old connection's path
@@ -197,8 +199,8 @@ export const carrier = (stream: BiStream, drop: () => void): Link.Carrier => {
   return {
     send: (message) =>
       Effect.tryPromise(() => {
-        // Avoid the iterator and an intermediate Uint8Array: write the 2-byte length prefix + payload directly.
-        const bytes = new Array<number>(2 + message.length)
+        // Write the 2-byte length prefix + payload directly into the send buffer (iroh 2 takes Uint8Array).
+        const bytes = new Uint8Array(2 + message.length)
         bytes[0] = (message.length >>> 8) & 0xff
         bytes[1] = message.length & 0xff
         for (let i = 0; i < message.length; i++) bytes[i + 2] = message[i]

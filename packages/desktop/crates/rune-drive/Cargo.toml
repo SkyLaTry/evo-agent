@@ -10,7 +10,7 @@ base64.workspace = true
 rune.workspace = true
 rune-codecs.workspace = true
 serde_json.workspace = true
-tungstenite = { version = "0.28", default-features = false, features = ["handshake"] }
+tungstenite = { version = "0.30", default-features = false, features = ["handshake"] }
 
 [lints]
 workspace = true

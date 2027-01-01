@@ -149,7 +149,7 @@ pub(super) fn is_recoverable_io(e: &rusqlite::Error) -> bool {
         return false;
     };
     matches!(
-        f.extended_code,
+        f.extended_code.get(),
         ffi::SQLITE_IOERR_READ
             | ffi::SQLITE_IOERR_SHORT_READ
             | ffi::SQLITE_IOERR_SHMOPEN

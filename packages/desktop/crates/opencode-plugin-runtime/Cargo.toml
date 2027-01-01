@@ -37,7 +37,7 @@ qrcode = { version = "0.14", default-features = false }
 getrandom = "0.4"
 net-trust = { path = "../net-trust" }
 notify = "8"
-tungstenite = { version = "0.28", default-features = false, features = ["handshake", "__rustls-tls"] }
+tungstenite = { version = "0.30", default-features = false, features = ["handshake", "__rustls-tls"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom = { version = "0.4", features = ["wasm_js"] }

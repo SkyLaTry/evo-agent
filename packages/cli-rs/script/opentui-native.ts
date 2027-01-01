@@ -37,6 +37,20 @@ const releases: Record<string, { commit: string; header: string; zips: Record<st
       "windows-x64": "92cf1041e22471e77939a1ff0653d4f9b8efa19ecf224412505a5936621826d5",
     },
   },
+  "v0.9.19": {
+    commit: "f7c3de5b9bf061bd8e9eb845a4ad1738b257830b",
+    header: "0x1a004de3cfada43a",
+    zips: {
+      "darwin-arm64": "101f670350c17bce1d6c286feb1ea6cc3ca537527bb0673b08755f272bebdf7b",
+      "darwin-x64": "5fccf3c7533cab4bf767ec4e581bac7a16d69668a495115737998c6212fc92eb",
+      "linux-arm64": "947a01c6e9766e9754fffa0b200dac11f1f0646919c6c03aa0dd65d329c238d4",
+      "linux-arm64-musl": "1d7402526c4202902f516414aa2403ddc9c2ec985e1edad9becbdca6aabf0f5e",
+      "linux-x64": "0605fc5730ecfbd6a115ae339e1a149c03f6f65df0e3b47304d502f3110d90f3",
+      "linux-x64-musl": "99246c5c80504d0ae65e3a8af0d41870ecf452697152ac3cc83241a5c8907297",
+      "windows-arm64": "fc9c523f540d125b34532c6b1bc41c098f114856f05d9cea32b0061ec2c3ae0c",
+      "windows-x64": "07b6d9e8dc90f798d020109f4588eb78dad4883f88020e159c0560580fa835b0",
+    },
+  },
 }
 
 // Each Rust target, its zip's platform, and the static archive opentui-sys links with its default `static` feature.

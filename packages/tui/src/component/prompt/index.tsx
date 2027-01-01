@@ -89,7 +89,8 @@ import { useDialog } from "../../ui/dialog"
 import { DialogSelect } from "../../ui/dialog-select"
 import { useAttention } from "../../context/attention"
 import { registerCallDelivery, useCall } from "../../context/call"
-import { registerDictateDelivery, useDictate } from "../../context/dictate"
+import { registerDictateDelivery } from "../../context/dictate"
+import { DictateMic } from "../dictate-mic"
 import { DialogIntegration } from "../dialog-integration"
 import { useConnected } from "../use-connected"
 import { useToast } from "../../ui/toast"
@@ -295,8 +296,7 @@ export function Prompt(props: PromptProps) {
   const dialog = useDialog()
   const attention = useAttention()
   const call = useCall()
-  const dictate = useDictate()
-  const [dictateHovered, setDictateHovered] = createSignal(false)
+
   const toast = useToast()
   // Timer instructions fire into the session that was active when the command
   // ran; if that session is gone, fall back to whichever session is active,
@@ -2801,30 +2801,7 @@ export function Prompt(props: PromptProps) {
                     variantAlpha={variantMetaAlpha()}
                     keymap={keymap}
                   />
-                  <box
-                    flexShrink={0}
-                    onMouseOver={() => setDictateHovered(true)}
-                    onMouseOut={() => setDictateHovered(false)}
-                    onMouseUp={(event) => {
-                      if (event.button !== 0 || disabled()) return
-                      event.stopPropagation()
-                      void dictate.toggle()
-                    }}
-                    title="Dictate (one-time): click to record, click again to stop"
-                  >
-                    <text
-                      fg={
-                        dictate.phase() === "recording"
-                          ? theme.text.feedback.error.base
-                          : dictateHovered()
-                            ? theme.text.base
-                            : theme.text.muted
-                      }
-                      wrapMode="none"
-                    >
-                      🎤
-                    </text>
-                  </box>
+                  <DictateMic disabled={disabled()} />
                 </box>
               </box>
               <Show when={rounded()}>

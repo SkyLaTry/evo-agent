@@ -65,7 +65,7 @@ jobs:
       - uses: ./.github/actions/prefetch-ghostty
       - name: Install Rust
         run: rustup toolchain install 1.90.0 --profile minimal --component rustfmt --component clippy
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: core-${{ matrix.os }}-zig-0.16.0
           workspaces: packages/process-daemon -> target
@@ -178,7 +178,7 @@ jobs:
           zig version
       - uses: ./.github/actions/prefetch-ghostty
       # No cache-on-failure: a timed-out run once saved a partial cache that broke re-runs.
-      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           key: windows-${{ matrix.target }}-zig-0.16.0
           workspaces: packages/process-daemon -> target

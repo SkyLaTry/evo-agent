@@ -19,6 +19,8 @@ import { EvoxSplash } from "../component/evo-splash"
 import { useStorageOptional } from "../context/storage"
 import { useConfig } from "../config"
 import { EvoxOnboarding } from "../component/evo-onboarding"
+import { FirstLaunchModels } from "../component/dialog-first-launch"
+import { detectLocalModels } from "../util/local-models"
 import { t } from "../i18n"
 
 const placeholder = {
@@ -92,6 +94,32 @@ export function Home() {
       if (result.name) draft.name = result.name
     }).catch((error) => console.error("Failed to persist onboarding state", error))
   }
+  // First-launch model gate: when this machine holds no local AI models, the
+  // free / local / learn paths come before the provider onboarding continues.
+  const modelsGateStore = useStorageOptional()?.store("evo-models-gate", {
+    initial: { completed: false },
+  })
+  const [modelsCheck, setModelsCheck] = createSignal<"pending" | "have" | "none">("pending")
+  createEffect(() => {
+    // Deferred off the first paint: a disk scan must never delay the TUI, and
+    // a detection error must never gate the user (fail open to "have").
+    queueMicrotask(() => {
+      try {
+        setModelsCheck(detectLocalModels().length > 0 ? "have" : "none")
+      } catch {
+        setModelsCheck("have")
+      }
+    })
+  })
+  const showModelsGate = () =>
+    modelsCheck() === "none" &&
+    config.onboarding !== false &&
+    !(modelsGateStore?.[0].completed === true)
+  const finishModelsGate = () => {
+    void modelsGateStore?.[1]((draft) => {
+      draft.completed = true
+    }).catch((error) => console.error("Failed to persist model gate state", error))
+  }
   const forms = createMemo(() => data.session.form.list("global", currentLocation()) ?? [])
   let sent = false
 
@@ -140,6 +168,7 @@ export function Home() {
 
   return (
     <Show when={!showSplash()} fallback={<EvoxSplash onDone={dismissSplash} />}>
+    <Show when={!showModelsGate()} fallback={<FirstLaunchModels onDone={finishModelsGate} />}>
     <Show when={!showOnboarding()} fallback={<EvoxOnboarding onDone={finishOnboarding} />}>
     <>
       <box
@@ -188,6 +217,7 @@ export function Home() {
         }}
       </Show>
     </>
+    </Show>
     </Show>
     </Show>
   )

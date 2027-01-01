@@ -12,8 +12,14 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   (logo whose EVO wordmark stays brand orange in every theme,
   `evo` default theme in main/mini TUI, first-run splash; no getting-started
   sidebar widget — owner preference 2026-12-28, first-run guidance lives in the
-  splash + five-step onboarding flow and `session-empty.test.tsx` guards the
-  absence; onboarding is skipped only when an integration is **explicitly
+  splash + a first-launch local-model gate (no local models on the machine →
+  free-online showcase / fully-local ladder — curated Bonsai, Muse Glimmer and
+  Qwen4 from their public HF sources with live hardware runnability badges and
+  GB sizes, streaming downloads into the YSR store that its catalog scan
+  auto-registers, then select + engine warm-up — or a plain-language
+  online-vs-local explainer; `evo-models-gate` storage, skipped when models
+  exist or `onboarding: false`) + the five-step onboarding flow and
+  `session-empty.test.tsx` guards the absence; onboarding is skipped only when an integration is **explicitly
   connected** — auto-discovered models (a running Yodia Smart Router, LM
   Studio/Ollama peers) or the built-in free models never skip it (2027-01-01
   fix, found via Windows end-user testing); `opencode` remains selectable). Add opt-ins (e.g. per-session `/rlm`); do not change non-visual

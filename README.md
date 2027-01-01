@@ -100,7 +100,10 @@ models on your own hardware. The full-stack install above sets it up for
 you; standalone, the YSR repository ships prebuilt `ysr` binaries (no
 Node.js needed) plus `install.ps1` / `install.sh`. Start the router
 (`ysr serve`, default `http://127.0.0.1:18765`) and its models appear under
-the provider `yodia-smart-router` in the model picker.
+the provider `yodia-smart-router` in the model picker. On a fresh install
+with no local models, EVO guides the first setup: a free online model to
+test with, a fully local download ladder with live runnability badges, or a
+plain-language explanation of online vs local AI.
 
 ## Configuration
 

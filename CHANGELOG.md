@@ -2,6 +2,21 @@
 
 Release notes for EVO (Yodia's default agent engine), newest first.
 
+## v2.6.9 — 2027-01-01
+
+### Highlights
+
+- **Standalone binaries — run EVO on Windows without a toolchain**: releases now ship prebuilt, self-contained `evo` binaries for Windows (x64, ARM64), Linux (x64, arm64) and macOS (x64, arm64) with checksum-verified one-liner installers. Windows (PowerShell): `irm https://github.com/SkyLaTry/evo-agent/releases/latest/download/install.ps1 | iex` · Linux/macOS (bash): `curl -fsSL https://github.com/SkyLaTry/evo-agent/releases/latest/download/install.sh | bash`. No Bun, git or build step required. The source install (`bun run script/install-evo.ts`) and the Yodia app's update path are unchanged.
+- **Release pipeline**: `release-binaries.yml` cross-compiles all six targets and attaches the binaries, `SHA256SUMS`, the installers and `latest.json` to each published release.
+
+### Fixed
+
+- Builds no longer require `.github/TEAM_MEMBERS`: the January `.github` cleanup removed the file, but `@opencode/script` still read it unconditionally, so every build failed with `ENOENT`. The author-thanks list is now optional and the stale nix fileset reference is gone.
+
+### Dependencies
+
+- Merged the Dependabot batches: `@number0/iroh` 2.0 (with `Uint8Array` type adaptation), `cookie` 0.18.4, `sha2` 0.11.3, `nix` 0.32, `windows-sys` 0.101, `tungstenite` 0.30, `notify` 9.0.1, `tree-sitter-python` 0.25, `@ai-sdk/provider` 4.0.43, `http-proxy-agent` 9.1.1, `@solid-primitives/event-listener` 3.0.2, cargo non-major groups, and GitHub Actions pins (`actions/checkout` 7, `actions/cache` 6.1, `mlugg/setup-zig` 2.2.1, `Swatinem/rust-cache` 2.9.3, `nixbuild/nix-quick-install-action` 36). Follow-up fixes: process-daemon `wake_fd` poll-set clone, explicit rustls `ring` feature.
+
 ## v2.6.8 — 2026-12-31
 
 ### Highlights

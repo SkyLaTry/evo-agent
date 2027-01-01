@@ -114,7 +114,7 @@ function DialogExportOptionsList(props: DialogExportOptionsProps) {
 
   return (
     <DialogSelect
-      title="Export session"
+      title={t(lang(), "export.title")}
       renderFilter={false}
       options={options()}
       onMove={(option) => setSelected(option.value)}
@@ -204,7 +204,7 @@ function LegacyDialogExportOptions(props: DialogExportOptionsProps) {
 
   return (
     <DialogLayout
-      header={<DialogHeader title="Export session" />}
+      header={<DialogHeader title={t(lang(), "export.title")} />}
       legacyFooter={
         <box flexDirection="row" justifyContent="flex-end" gap={1}>
           <box

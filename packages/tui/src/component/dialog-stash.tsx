@@ -5,6 +5,8 @@ import { useToast } from "../ui/toast"
 import { Locale } from "../util/locale"
 import { Keymap } from "../context/keymap"
 import { useTheme } from "../context/theme"
+import { useConfig } from "../config"
+import { t } from "../i18n"
 import { usePromptStash, type StashEntry } from "../prompt/stash"
 
 function getRelativeTime(timestamp: number): string {
@@ -32,6 +34,8 @@ export function DialogStash(props: { onSelect: (entry: StashEntry) => void }) {
   const toast = useToast()
   const stash = usePromptStash()
   const theme = useTheme().surface("dialog")
+  const config = useConfig()
+  const lang = () => config.data.language
   const shortcuts = Keymap.useShortcuts()
 
   const [toDelete, setToDelete] = createSignal<StashEntry>()
@@ -72,7 +76,7 @@ export function DialogStash(props: { onSelect: (entry: StashEntry) => void }) {
       actions={[
         {
           command: "stash.delete",
-          title: "delete",
+          title: t(lang(), "common.delete"),
           onTrigger: (option) => {
             if (toDelete() === option.value) {
               void stash.remove(option.value).catch(toast.error)

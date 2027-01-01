@@ -155,12 +155,12 @@ export function GoalDialog(props: {
     const current = goal()
     if (!current) return []
     return [
-      ...(current.status === "active" ? [{ title: "pause", key: "p", onTrigger: () => run("pause") }] : []),
-      ...(current.status === "paused" ? [{ title: "resume", key: "r", onTrigger: () => run("resume") }] : []),
+      ...(current.status === "active" ? [{ title: t(lang(), "goal.pause"), key: "p", onTrigger: () => run("pause") }] : []),
+      ...(current.status === "paused" ? [{ title: t(lang(), "goal.resume"), key: "r", onTrigger: () => run("resume") }] : []),
       ...(current.status !== "complete" && !current.queued
-        ? [{ title: "queue", key: "q", onTrigger: () => run("queue") }]
+        ? [{ title: t(lang(), "goal.queue"), key: "q", onTrigger: () => run("queue") }]
         : []),
-      { title: "clear", key: "x", onTrigger: () => run("clear") },
+      { title: t(lang(), "goal.clear"), key: "x", onTrigger: () => run("clear") },
     ]
   })
 
@@ -207,7 +207,7 @@ export function GoalDialog(props: {
     <Show when={goal()}>
       {(current) => (
         <DialogLayout
-          header={<DialogHeader title="Goal" />}
+          header={<DialogHeader title={t(lang(), "goal.title")} />}
           footer={{ actions: { primary: actions() } }}
           legacyFooter={<DialogFooter actions={{ primary: actions() }} />}
         >

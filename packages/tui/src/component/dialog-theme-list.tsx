@@ -2,11 +2,15 @@ import { DialogSelect, type DialogSelectRef } from "../ui/dialog-select"
 import { useThemes } from "../context/theme"
 import { EVO_THEME } from "../theme"
 import { useDialog } from "../ui/dialog"
+import { useConfig } from "../config"
+import { t } from "../i18n"
 import { onCleanup } from "solid-js"
 
 /** `onClose` returns to the caller, e.g. Settings, instead of closing every dialog. */
 export function DialogThemeList(props: { onClose?: () => void }) {
   const themes = useThemes()
+  const config = useConfig()
+  const lang = () => config.data.language
   const options = Object.keys(themes.all())
     .sort((a, b) => {
       if (a === EVO_THEME) return -1
@@ -29,9 +33,9 @@ export function DialogThemeList(props: { onClose?: () => void }) {
 
   return (
     <DialogSelect
-      title="Themes"
+      title={t(lang(), "themeList.title")}
       searchInTitle
-      titlePlaceholder="Search themes"
+      titlePlaceholder={t(lang(), "themeList.search")}
       options={options}
       current={initial}
       onCancel={props.onClose}

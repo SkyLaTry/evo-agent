@@ -49,7 +49,7 @@ export function DialogExportResult(props: { path: string; onClose?: () => void }
 
   return (
     <DialogLayout
-      header={<DialogHeader title="Session exported" onClose={close} />}
+      header={<DialogHeader title={t(lang(), "export.done")} onClose={close} />}
       footer={{
         actions: {
           primary: [

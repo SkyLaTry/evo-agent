@@ -25,9 +25,9 @@ export function DialogMessage(props: { messageID: string; sessionID: string }) {
 
   return (
     <DialogSelect
-      title="Message Actions"
+      title={t(lang(), "message.title")}
       searchInTitle
-      titlePlaceholder="Search actions"
+      titlePlaceholder={t(lang(), "message.search")}
       options={[
         {
           title: t(lang(), "message.jumpTo"),

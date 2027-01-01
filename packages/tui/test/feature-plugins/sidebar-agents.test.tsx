@@ -4,6 +4,8 @@ import { RGBA } from "@opentui/core"
 import { testRender } from "@opentui/solid"
 import type { Context } from "@opencode/plugin/tui/context"
 import { SidebarAgents } from "../../src/feature-plugins/sidebar/agents"
+import { ConfigProvider } from "../../src/config"
+import { createTuiResolvedConfig } from "../fixture/tui-runtime"
 
 test("sidebar agents shows running first, then newest finished, and counts the rest", async () => {
   const color = RGBA.fromInts(200, 200, 200)
@@ -49,7 +51,7 @@ test("sidebar agents shows running first, then newest finished, and counts the r
     },
   } as unknown as Context
 
-  const app = await testRender(() => <SidebarAgents context={context} sessionID="root" />, { width: 60, height: 14 })
+  const app = await testRender(() => <ConfigProvider config={createTuiResolvedConfig()}><SidebarAgents context={context} sessionID="root" /></ConfigProvider>, { width: 60, height: 14 })
   try {
     await app.renderOnce()
     const frame = app.captureCharFrame()

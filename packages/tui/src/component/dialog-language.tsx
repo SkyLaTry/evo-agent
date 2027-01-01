@@ -6,10 +6,7 @@ import { t } from "../i18n"
 
 export type AppLanguageCode = "en" | "ger"
 
-const LANGUAGES: { value: AppLanguageCode; title: string; footer: string }[] = [
-  { value: "en", title: "EN — English", footer: "App language: English" },
-  { value: "ger", title: "GER — German", footer: "App language: German" },
-]
+const LANGUAGES: readonly AppLanguageCode[] = ["en", "ger"]
 
 const GERMAN_EDGE_VOICE = "de-DE-KatjaNeural"
 const ENGLISH_EDGE_VOICE = "en-US-AriaNeural"
@@ -77,14 +74,14 @@ export function DialogLanguage() {
     <DialogSelect
       title={t(config.data.language, "language.title")}
       current={current()}
-      options={LANGUAGES.map((entry) => ({
-        title: entry.title,
-        value: entry.value,
+      options={LANGUAGES.map((value) => ({
+        title: t(config.data.language, value === "ger" ? "language.gerOption" : "language.enOption"),
+        value,
         footer:
-          entry.value === current()
+          value === current()
             ? t(config.data.language, "language.current")
-            : t(config.data.language, entry.value === "ger" ? "language.germanFooter" : "language.englishFooter"),
-        onSelect: () => setLanguage(entry.value),
+            : t(config.data.language, value === "ger" ? "language.germanFooter" : "language.englishFooter"),
+        onSelect: () => setLanguage(value),
       }))}
       emptyView={
         <box paddingLeft={2} paddingRight={2}>

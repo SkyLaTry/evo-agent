@@ -80,12 +80,12 @@ export function DialogFork(props: { sessionID: string; messageID?: string; onMov
     <Show
       when={!pending()}
       fallback={
-        <DialogLayout inset={DIALOG_LIST_INSET} header={<DialogHeader title="Fork session" />}>
+        <DialogLayout inset={DIALOG_LIST_INSET} header={<DialogHeader title={t(lang(), "fork.title")} />}>
           <Spinner>Forking session…</Spinner>
         </DialogLayout>
       }
     >
-      <DialogSelect onMove={(option) => props.onMove?.(option.value)} title="Fork session" options={options()} />
+      <DialogSelect onMove={(option) => props.onMove?.(option.value)} title={t(lang(), "fork.title")} options={options()} />
     </Show>
   )
 }

@@ -32,9 +32,9 @@ export function DialogPlanReview(props: { plan: string; onApprove: () => void; o
     props.onRevise()
   }
   const actions = createMemo((): DialogFooterAction[] => [
-    { title: "approve", key: "a", onTrigger: approve },
-    { title: "revise", key: "r", onTrigger: revise },
-    { title: "cancel", key: "esc", onTrigger: () => dialog.clear() },
+    { title: t(lang(), "planReview.approve"), key: "a", onTrigger: approve },
+    { title: t(lang(), "planReview.revise"), key: "r", onTrigger: revise },
+    { title: t(lang(), "common.cancel"), key: "esc", onTrigger: () => dialog.clear() },
   ])
   Keymap.createLayer(() => ({
     mode: "modal",
@@ -45,7 +45,7 @@ export function DialogPlanReview(props: { plan: string; onApprove: () => void; o
   }))
   return (
     <DialogLayout
-      header={<DialogHeader title="Plan review" />}
+      header={<DialogHeader title={t(lang(), "planReview.title")} />}
       footer={{ actions: { primary: actions() } }}
       legacyFooter={<DialogFooter actions={{ primary: actions() }} />}
     >

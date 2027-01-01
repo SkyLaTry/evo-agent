@@ -28,7 +28,7 @@ export function useSubagentModelAction(input: { sessionID?: string }) {
     const currentGlobal = config.data.subagent?.model
     dialog.replace(() => (
       <DialogSelect
-        title="Subagent model"
+        title={t(lang(), "model.subagent")}
         options={[
           ...(sessionID
             ? [
@@ -78,7 +78,7 @@ export function useSubagentModelAction(input: { sessionID?: string }) {
 
   return {
     command: "model.dialog.subagent",
-    title: "use for subagents",
+    title: t(lang(), "modelSubagent.use"),
     onTrigger: (option: DialogSelectOption<ModelChoice> | undefined) => choose(option?.value),
   }
 }

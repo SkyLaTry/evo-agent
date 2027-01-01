@@ -144,9 +144,9 @@ export function CommandPaletteDialog() {
   return (
     <DialogSelect
       ref={(value) => (ref = value)}
-      title="Commands"
+      title={t(lang(), "palette.title")}
       searchInTitle
-      titlePlaceholder="Search commands"
+      titlePlaceholder={t(lang(), "palette.search")}
       options={list()}
       onFilter={setFilter}
       noMatchView={

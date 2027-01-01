@@ -92,7 +92,7 @@ export function FindBar(props: {
             ref={input}
             width="100%"
             onInput={props.onInput}
-            placeholder="Find in session..."
+            placeholder={t(lang(), "find.placeholder")}
             placeholderColor={theme.text.muted}
             backgroundColor="transparent"
             focusedBackgroundColor="transparent"

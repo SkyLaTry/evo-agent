@@ -46,6 +46,8 @@ export default Plugin.define({
       append: "app",
       render() {
         const toast = useToast()
+        const config = useConfig()
+        const lang = () => config.data.language
         // Dialogs render beside PluginProvider, so Answer cannot call usePlugin().
         const plugins = usePlugin()
         context.keymap.layer(() => ({
@@ -53,7 +55,7 @@ export default Plugin.define({
           commands: [
             {
               id: "session.aside",
-              title: "Ask a side question",
+              title: t(lang(), "btw.ask"),
               description: "One-shot answer from the session's context without adding to the conversation",
               group: "Session",
               palette: true,
@@ -61,11 +63,11 @@ export default Plugin.define({
               async run(input) {
                 const route = context.ui.router.current()
                 if (route.type !== "session") {
-                  toast.show({ message: "Open a session first", variant: "warning" })
+                  toast.show({ message: t(lang(), "btw.openSession"), variant: "warning" })
                   return
                 }
                 const question =
-                  input?.trim() || (await context.ui.dialog.prompt({ title: "/btw", placeholder: "Ask anything" }))
+                  input?.trim() || (await context.ui.dialog.prompt({ title: "/btw", placeholder: t(lang(), "btw.askPlaceholder") }))
                 if (!question) return
                 setPending((count) => count + 1)
                 await context.client.session
@@ -150,7 +152,7 @@ export function Answer(props: {
           primary: [
             copied()
               ? { title: "✓ copied", color: theme.text.feedback.success.base, onTrigger: copy }
-              : { title: "copy response", key: "c", onTrigger: copy },
+              : { title: t(lang(), "btw.copyResponse"), key: "c", onTrigger: copy },
           ],
         },
       }}
@@ -160,8 +162,8 @@ export function Answer(props: {
             secondary: [
               copied()
                 ? { title: "✓ copied", color: theme.text.feedback.success.base, onTrigger: copy }
-                : { title: "copy", key: "c", onTrigger: copy },
-              { title: "scroll", key: "j/k ↑/↓" },
+                : { title: t(lang(), "common.copy"), key: "c", onTrigger: copy },
+              { title: t(lang(), "common.scroll"), key: "j/k ↑/↓" },
             ],
           }}
         />

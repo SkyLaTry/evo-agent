@@ -74,9 +74,9 @@ export function DialogTimeline(props: {
   return (
     <DialogSelect
       onMove={(option) => props.onMove(option.value)}
-      title="Timeline"
+      title={t(lang(), "timeline.title")}
       searchInTitle
-      titlePlaceholder="Search timeline"
+      titlePlaceholder={t(lang(), "timeline.search")}
       preserveSelection
       footer={
         loading() && options().length > 0 ? <text fg={theme.text.muted}>{t(lang(), "common.loadingHistory")}</text> : undefined

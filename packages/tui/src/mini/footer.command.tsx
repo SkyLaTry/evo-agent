@@ -5,7 +5,7 @@ import { useTerminalDimensions } from "../util/terminal-dimensions"
 import fuzzysort from "fuzzysort"
 import { createEffect, createMemo, createSignal, type Accessor } from "solid-js"
 import { Keymap } from "../context/keymap"
-import { Config } from "../config"
+import { Config, useConfig } from "../config"
 import { OneCellSpinner } from "../component/one-cell-spinner"
 import { SEED_MONO, WORK_SPINNERS } from "../ui/one-cell-motion"
 import {
@@ -416,6 +416,8 @@ export function RunCommandMenuBody(props: {
   clearShortcut?: string
   mono?: boolean
 }) {
+  const config = useConfig()
+  const lang = () => config.data.language
   const activeSubagentCount = createMemo(() => props.subagents().filter((item) => item.status === "running").length)
   const entries = createMemo<CommandEntry[]>(() => {
     const session: CommandEntry[] = [
@@ -599,13 +601,13 @@ export function RunCommandMenuBody(props: {
 
   return (
     <PanelShell
-      title="Commands"
+      title={t(lang(), "palette.title")}
       layout={controller.layout()}
       countVisible={false}
       query={controller.query()}
       count={controller.items().length}
       total={entries().length}
-      placeholder="Search"
+      placeholder={t(lang(), "mini.search")}
       theme={props.theme}
       inputRef={controller.inputRef}
       onQuery={controller.setQuery}
@@ -640,6 +642,8 @@ export function RunAgentSelectBody(props: {
   onSelect: (agent: string) => void
   mono?: boolean
 }) {
+  const config = useConfig()
+  const lang = () => config.data.language
   const entries = createMemo<AgentEntry[]>(() =>
     props
       .agents()
@@ -665,12 +669,12 @@ export function RunAgentSelectBody(props: {
 
   return (
     <PanelShell
-      title="Select agent"
+      title={t(lang(), "mini.selectAgent")}
       layout={controller.layout()}
       query={controller.query()}
       count={controller.items().length}
       total={entries().length}
-      placeholder="Search"
+      placeholder={t(lang(), "mini.search")}
       theme={props.theme}
       inputRef={controller.inputRef}
       onQuery={controller.setQuery}
@@ -704,6 +708,8 @@ export function RunSettingsBody(props: {
   mono?: boolean
   animations?: boolean
 }) {
+  const config = useConfig()
+  const lang = () => config.data.language
   const [saving, setSaving] = createSignal<SettingEntry["key"]>()
   const entries = createMemo<SettingEntry[]>(() => [
     {
@@ -830,13 +836,13 @@ export function RunSettingsBody(props: {
 
   return (
     <PanelShell
-      title="Settings"
+      title={t(lang(), "mini.settings")}
       layout={controller.layout()}
       countVisible={false}
       query={controller.query()}
       count={controller.items().length}
       total={entries().length}
-      placeholder="Search"
+      placeholder={t(lang(), "mini.search")}
       theme={props.theme}
       inputRef={controller.inputRef}
       onQuery={controller.setQuery}
@@ -873,6 +879,8 @@ export function RunSubagentSelectBody(props: {
   onRows?: (rows: number) => void
   mono?: boolean
 }) {
+  const config = useConfig()
+  const lang = () => config.data.language
   const [active, setActive] = createSignal(true)
   const entries = createMemo<SubagentEntry[]>(() =>
     props
@@ -915,12 +923,12 @@ export function RunSubagentSelectBody(props: {
 
   return (
     <PanelShell
-      title="Select subagent"
+      title={t(lang(), "mini.selectSubagent")}
       layout={controller.layout()}
       query={controller.query()}
       count={controller.items().length}
       total={entries().length}
-      placeholder="Search"
+      placeholder={t(lang(), "mini.search")}
       theme={props.theme}
       inputRef={controller.inputRef}
       onQuery={controller.setQuery}
@@ -1006,12 +1014,12 @@ export function RunQueuedPromptSelectBody(props: {
 
   return (
     <PanelShell
-      title="Pending prompts"
+      title={t(lang(), "mini.pending")}
       layout={controller.layout()}
       query={controller.query()}
       count={controller.items().length}
       total={entries().length}
-      placeholder="Search"
+      placeholder={t(lang(), "mini.search")}
       theme={props.theme}
       inputRef={controller.inputRef}
       onQuery={controller.setQuery}
@@ -1052,6 +1060,8 @@ export function RunVariantSelectBody(props: {
   onSelect: (variant: string | undefined) => void
   mono?: boolean
 }) {
+  const config = useConfig()
+  const lang = () => config.data.language
   const entries = createMemo<VariantEntry[]>(() => [
     {
       category: "",
@@ -1082,12 +1092,12 @@ export function RunVariantSelectBody(props: {
 
   return (
     <PanelShell
-      title="Select variant"
+      title={t(lang(), "mini.selectVariant")}
       layout={controller.layout()}
       query={controller.query()}
       count={controller.items().length}
       total={entries().length}
-      placeholder="Search"
+      placeholder={t(lang(), "mini.search")}
       theme={props.theme}
       inputRef={controller.inputRef}
       onQuery={controller.setQuery}
@@ -1121,6 +1131,8 @@ export function RunModelSelectBody(props: {
   onSelect: (model: NonNullable<RunInput["model"]>) => void
   mono?: boolean
 }) {
+  const config = useConfig()
+  const lang = () => config.data.language
   const entries = createMemo<ModelEntry[]>(() =>
     (props.providers() ?? [])
       .flatMap((provider) =>
@@ -1176,12 +1188,12 @@ export function RunModelSelectBody(props: {
 
   return (
     <PanelShell
-      title="Select model"
+      title={t(lang(), "mini.selectModel")}
       layout={controller.layout()}
       query={controller.query()}
       count={controller.items().length}
       total={entries().length}
-      placeholder="Search"
+      placeholder={t(lang(), "mini.search")}
       theme={props.theme}
       inputRef={controller.inputRef}
       onQuery={controller.setQuery}

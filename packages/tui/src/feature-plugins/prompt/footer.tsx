@@ -279,7 +279,7 @@ export function PromptFooter(props: {
           <Show when={props.showDetails && layout().agents}>
             <FooterHint
               theme={theme}
-              label="agents"
+              label={t(lang(), "footer.agents")}
               shortcut={shortcut("agent.list")}
               hovered={agentsHovered()}
               disabled={!interactive()}
@@ -290,7 +290,7 @@ export function PromptFooter(props: {
           <Show when={props.showDetails && layout().shortcuts}>
             <FooterHint
               theme={theme}
-              label="commands"
+              label={t(lang(), "footer.commands")}
               shortcut={shortcut("command.palette.show")}
               hovered={commandsHovered()}
               disabled={!interactive()}

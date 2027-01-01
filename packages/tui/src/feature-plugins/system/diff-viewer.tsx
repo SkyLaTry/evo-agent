@@ -285,8 +285,8 @@ function DiffBaseDialog(props: {
 
   return (
     <DialogSelect
-      title="Base branch"
-      placeholder="Search local and remote branches"
+      title={t(lang(), "diff.baseBranch")}
+      placeholder={t(lang(), "diff.branchSearch")}
       skipFilter
       current={props.current?.replace(/^refs\/(heads|remotes)\//, "")}
       onFilter={setSearch}
@@ -788,7 +788,7 @@ export function DiffViewerContent(props: {
   const openSwitchDiffDialog = () => {
     dialog.show(() => (
       <DialogSelect<DiffMode | "base">
-        title="Diff source"
+        title={t(lang(), "diff.source")}
         skipFilter={true}
         renderFilter={false}
         current={mode()}
@@ -1166,7 +1166,7 @@ export function DiffViewerContent(props: {
               <span style={focused() ? { fg: theme.text.muted } : {}}>{docked() ? " focus prompt" : " close"}</span>
             </text>
             <box flexShrink={0}>
-              <HelpShortcut label="see all" muted={!focused()} />
+              <HelpShortcut label={t(lang(), "diff.seeAll")} muted={!focused()} />
             </box>
           </box>
           <Show when={docked()}>
@@ -1271,7 +1271,7 @@ function DiffViewerHelpDialog(props: { context: Plugin.Context; single: boolean;
   return (
     <DialogLayout
       header={
-        <DialogHeader title="Diff shortcuts" closeLabel="esc close" onClose={() => props.context.ui.dialog.clear()} />
+        <DialogHeader title={t(lang(), "diff.shortcuts")} closeLabel="esc close" onClose={() => props.context.ui.dialog.clear()} />
       }
     >
       <scrollbox

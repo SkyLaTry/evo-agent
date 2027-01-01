@@ -1044,7 +1044,7 @@ export function FormPrompt(props: { form: FormWithLocation }) {
                               })
                             }}
                             initialValue={input()}
-                            placeholder="Type your own answer"
+                            placeholder={t(lang(), "form.ownAnswer")}
                             placeholderColor={theme.text.muted}
                             minHeight={1}
                             maxHeight={6}

@@ -264,7 +264,7 @@ export function DialogWorkspaces(props: DialogWorkspacesProps) {
         const choice = await DialogWorkspaceFileChanges.show(dialog, status?.data ?? [], {
           title: t(lang(), "workspaces.deleteTitle"),
           message: t(lang(), "workspaces.deleteBody"),
-          confirm: { title: "delete", key: "d" },
+          confirm: { title: t(lang(), "common.delete"), key: "d" },
         })
         if (choice !== "yes") {
           reopen()
@@ -379,17 +379,17 @@ export function DialogWorkspaces(props: DialogWorkspacesProps) {
             ? []
             : [
                 ...(route.data.type === "session"
-                  ? [{ command: "dialog.move_session.move", title: "move", onTrigger: move }]
+                  ? [{ command: "dialog.move_session.move", title: t(lang(), "common.move"), onTrigger: move }]
                   : []),
                 {
                   command: "dialog.move_session.new",
-                  title: "new",
+                  title: t(lang(), "common.new"),
                   selection: "none",
                   onTrigger: () => void create(),
                 },
                 {
                   command: "dialog.move_session.delete",
-                  title: "delete",
+                  title: t(lang(), "common.delete"),
                   disabled: (option) => {
                     const value = option?.value
                     if (!value || value.type !== "directory" || value.subdirectory) return true
@@ -399,7 +399,7 @@ export function DialogWorkspaces(props: DialogWorkspacesProps) {
                 },
                 {
                   command: "dialog.move_session.refresh",
-                  title: "refresh",
+                  title: t(lang(), "common.refresh"),
                   selection: "none",
                   onTrigger: () => void refresh().catch(toast.error),
                 },

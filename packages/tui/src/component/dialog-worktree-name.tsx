@@ -1,14 +1,17 @@
 import { Slug } from "@opencode/core/util/slug"
-import { useNewDesigns } from "../config"
+import { useNewDesigns, useConfig } from "../config"
+import { t } from "../i18n"
 import { type DialogContext } from "../ui/dialog"
 import { DialogPrompt } from "../ui/dialog-prompt"
 
 export function DialogWorktreeName(props: { onConfirm: (name: string) => void }) {
   const newDesigns = useNewDesigns()
+  const config = useConfig()
+  const lang = () => config.data.language
   return (
     <DialogPrompt
-      title="Name worktree"
-      placeholder="Worktree name"
+      title={t(lang(), "worktree.name")}
+      placeholder={t(lang(), "worktree.nameInput")}
       onConfirm={(value) => props.onConfirm(slugify(value) || Slug.create())}
       actions={[
         {

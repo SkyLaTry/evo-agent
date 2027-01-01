@@ -91,7 +91,7 @@ export function DialogPair() {
   }
 
   return (
-    <DialogLayout header={<DialogHeader title="Pair" />}>
+    <DialogLayout header={<DialogHeader title={t(lang(), "pair.title")} />}>
       <Show
         when={loadError()}
         fallback={

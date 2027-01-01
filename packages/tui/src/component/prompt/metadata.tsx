@@ -2,6 +2,8 @@ import { RGBA, TextAttributes, type BoxRenderable } from "@opentui/core"
 import { useTerminalDimensions } from "../../util/terminal-dimensions"
 import { createMemo, createSignal, Show } from "solid-js"
 import { useTheme } from "../../context/theme"
+import { useConfig } from "../../config"
+import { t } from "../../i18n"
 import { Keymap } from "../../context/keymap"
 import { Locale } from "../../util/locale"
 import { stringWidth } from "../../util/string-width"
@@ -24,6 +26,8 @@ export function PromptMetadataRow(props: {
   keymap: Pick<Keymap, "dispatch">
 }) {
   const theme = useTheme()
+  const config = useConfig()
+  const lang = () => config.data.language
   const dimensions = useTerminalDimensions()
   // The row's own width once laid out: beside the session tabs the prompt is narrower than the terminal.
   const [measured, setMeasured] = createSignal<number>()
@@ -80,7 +84,7 @@ export function PromptMetadataRow(props: {
             flexGrow={1}
             flexShrink={1}
             minWidth={0}
-            title="Open models picker"
+            title={t(lang(), "prompt.openModels")}
             onMouseUp={(event) => {
               if (event.button !== 0) return
               event.stopPropagation()

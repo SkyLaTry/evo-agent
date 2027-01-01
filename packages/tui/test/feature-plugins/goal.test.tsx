@@ -78,9 +78,9 @@ test("paused goal dialog offers queue and sends it", async () => {
   try {
     await app.renderOnce()
     const frame = app.captureCharFrame()
-    expect(frame).toContain("resume r")
+    expect(frame).toContain("Resume goal r")
     expect(frame).toContain("queue q")
-    expect(frame).toContain("clear x")
+    expect(frame).toContain("Clear goal x")
     app.mockInput.pressKey("q")
     await app.renderOnce()
     expect(commands).toEqual([{ sessionID: "ses_1", name: "goal", text: "queue" }])
@@ -158,8 +158,8 @@ test.each([
       const top = app.captureCharFrame()
       expect(top).toContain("Goal")
       expect(top).toContain("Step 1:")
-      expect(top).toContain("pause p")
-      expect(top).toContain("clear x")
+      expect(top).toContain("Pause goal p")
+      expect(top).toContain("Clear goal x")
       expect(top).not.toContain("ENDMARKER")
       expect(top).not.toContain("◎ Active")
 
@@ -174,8 +174,8 @@ test.each([
       expect(bottom).toContain("ENDMARKER")
       expect(bottom).toContain("◎ Active")
       expect(bottom).toContain("Waiting on test run")
-      expect(bottom).toContain("pause p")
-      expect(bottom).toContain("clear x")
+      expect(bottom).toContain("Pause goal p")
+      expect(bottom).toContain("Clear goal x")
       expect(bottom).not.toContain("Step 1:")
 
       app.mockInput.pressKey("HOME")

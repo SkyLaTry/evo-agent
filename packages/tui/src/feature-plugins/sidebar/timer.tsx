@@ -55,7 +55,7 @@ export function SidebarTimer(props: { context: Plugin.Context }) {
     dialog.replace(() => (
       <DialogPrompt
         title={`Edit timer — ${formatCountdown(timer.endsAt - now())} left`}
-        subtitle="New countdown and instruction, e.g. 5m do X; empty cancels"
+        subtitle={t(lang(), "timer.placeholder")}
         value={`${formatDurationMs(timer.durationMs)}${timer.instruction ? ` ${timer.instruction}` : ""}`}
         onCancel={() => dialog.clear()}
         onConfirm={(input) => {
@@ -87,8 +87,8 @@ export function SidebarTimer(props: { context: Plugin.Context }) {
                   {timer.instruction}
                 </text>
               </Show>
-              <TimerButton label="edit" fg={theme.text.muted} onTrigger={() => edit(timer)} />
-              <TimerButton label="stop" fg={theme.text.feedback.error.base} onTrigger={() => timerStore.stop(timer.id)} />
+              <TimerButton label={t(lang(), "timer.edit")} fg={theme.text.muted} onTrigger={() => edit(timer)} />
+              <TimerButton label={t(lang(), "timer.stop")} fg={theme.text.feedback.error.base} onTrigger={() => timerStore.stop(timer.id)} />
             </box>
           )}
         </For>

@@ -197,7 +197,7 @@ function EmailPage(props: { context: Plugin.Context; onClose: () => void }) {
     dialog.replace(() => (
       <DialogPrompt
         title={`App password for "${key}"`}
-        subtitle="Input is masked and goes straight to the server credential store (private database), never in the config file or through the model."
+        subtitle={t(lang(), "email.masked")}
         placeholder="app password"
         secret
         onConfirm={(value) => {
@@ -219,7 +219,7 @@ function EmailPage(props: { context: Plugin.Context; onClose: () => void }) {
   const addAccount = () => {
     dialog.replace(() => (
       <DialogSelect
-        title="Add email account"
+        title={t(lang(), "email.add")}
         options={[
           { title: "Gmail", value: "gmail" as const, footer: t(lang(), "email.footerGmail") },
           { title: "Hotmail / Outlook", value: "hotmail" as const, footer: t(lang(), "email.footerHotmail") },
@@ -302,7 +302,7 @@ function EmailPage(props: { context: Plugin.Context; onClose: () => void }) {
       { bind: "a", title: t(lang(), "integration.addAccount"), group: "Email", run: addAccount },
       { bind: "t", title: t(lang(), "email.testConnection"), group: "Email", run: testSelected },
       { bind: "s", title: t(lang(), "email.storePassword"), group: "Email", run: () => { const key = keys()[selected()]; if (key) storeSecret(key) } },
-      { bind: "o", title: "OAuth sign-in", group: "Email", run: () => { const key = keys()[selected()]; if (key && usesOAuth(key)) signIn(key); else toast.show({ variant: "error", message: "the selected account does not use OAuth auth" }) } },
+      { bind: "o", title: t(lang(), "email.oauth"), group: "Email", run: () => { const key = keys()[selected()]; if (key && usesOAuth(key)) signIn(key); else toast.show({ variant: "error", message: "the selected account does not use OAuth auth" }) } },
       { bind: "x", title: t(lang(), "email.removeAccount"), group: "Email", run: () => { const key = keys()[selected()]; if (key) removeAccount(key) } },
     ],
   }))
@@ -330,7 +330,7 @@ function EmailPage(props: { context: Plugin.Context; onClose: () => void }) {
 
   return (
     <box width="100%" height="100%" padding={1} flexDirection="column" gap={1} backgroundColor={theme.background.base}>
-      <SidebarHeading title="Email" theme={theme}>
+      <SidebarHeading title={t(lang(), "email.dialogTitle")} theme={theme}>
         <Show when={keys().length > 0}>
           <text fg={theme.text.muted} wrapMode="none">
             {keys().length} account{keys().length === 1 ? "" : "s"} ·{" "}
@@ -444,7 +444,7 @@ export default Plugin.define({
           commands: [
             {
               id: "email.open",
-              title: t(lang(), "email.title"),
+              title: t(lang(), "email.dialogTitle"),
               group: "System",
               slash: { name: "email" },
               palette: true,

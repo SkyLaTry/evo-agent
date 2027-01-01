@@ -56,9 +56,9 @@ export function DialogPetColour() {
 
   return (
     <DialogSelect
-      title="Pet colour"
+      title={t(lang(), "petColour.title")}
       description="The sidebar pet's tint, like the original /pet-colour picker"
-      placeholder="Search by name or #hex"
+      placeholder={t(lang(), "petColour.search")}
       options={options()}
       onSelect={(option) => {
         if (option.value === CUSTOM) {

@@ -14,6 +14,8 @@
 import { TextAttributes, measureEditText, type ScrollBoxRenderable, type TextareaRenderable } from "@opentui/core"
 import { useKeyboard, useRenderer } from "@opentui/solid"
 import { useTerminalDimensions } from "../util/terminal-dimensions"
+import { useConfig } from "../config"
+import { t } from "../i18n"
 import { For, Match, Show, Switch, createEffect, createMemo, createSignal } from "solid-js"
 import {
   createPermissionBodyState,
@@ -85,6 +87,8 @@ export function RejectField(props: {
   onConfirm: () => void
   onCancel: () => void
 }) {
+  const config = useConfig()
+  const lang = () => config.data.language
   const renderer = useRenderer()
   let area: TextareaRenderable | undefined
 
@@ -112,7 +116,7 @@ export function RejectField(props: {
       minHeight={1}
       maxHeight={3}
       wrapMode="word"
-      placeholder="Tell EVO what to do differently"
+      placeholder={t(lang(), "permission.placeholder")}
       placeholderColor={props.theme.muted}
       textColor={props.theme.formfieldText}
       focusedTextColor={props.theme.formfieldFocusedText}

@@ -2,6 +2,22 @@
 
 Release notes for EVO (Yodia's default agent engine), newest first.
 
+## v2.6.11 — 2027-01-01
+
+### Highlights
+
+- **Hugging Face model search**: the model picker (`/models`, then `f3`) and the first-launch gate's local view search Hugging Face for any free GGUF model — creator/repo, download count, exact size and a live runnability badge per row. Picking a repo lists its file families (split parts grouped; incomplete families are never offered) and downloads sha256-verified into the Yodia Smart Router store, then selects and warms the model.
+- **Download safety, everywhere**: every download path (picker, gate, JEPA sidebar) verifies the exact byte count and the file's LFS sha256 before the file lands; cancelled or failed downloads never leave a usable file. Sources are restricted to HTTPS + Hugging Face-owned domains (the redirect target is re-checked), `.gguf` only, with basename-sanitized destinations. The curated defaults are pinned by size and sha256 — and Muse Glimmer now ships the original creator's official GGUF instead of a third-party fork.
+- **Complete German coverage**: the first-launch onboarding, the model gate, the HF search and every menu, modal, search field, action button, footer hint and toast are translated (EN+GER, completeness-tested). The language picker shows "Deutsch" for German when the app is German.
+- **Switch language anywhere — F7**: `app.language.toggle` works in every keymap mode, including inside open dialogs; the open dialog re-renders in the new language immediately.
+- **Celebration and notification sounds on by default**: attention sounds (done, question, permission, error) and the celebration sound play out of the box (40% volume, bundled sounds); disable them in Settings → attention. OS desktop notifications and voice stay opt-in.
+
+### Fixed
+
+- Status dialog: token totals are now family-scoped like the cost readout, so cost and tokens never disagree when subagents ran.
+- Goal dialog buttons are explicit and translated (Pause goal / Resume goal / Clear goal / queue).
+- JEPA hardware probes are no longer platform-gated (Windows sees VRAM via nvidia-smi, RAM via the portable fallback); the five JEPA policy models are pinned by size and sha256, and imported files fail closed.
+
 ## v2.6.10 — 2027-01-01
 
 ### Highlights

@@ -1131,15 +1131,15 @@ export function Session(props: {
     }
     dialog.replace(() => (
       <DialogSelect
-        title="Queued prompts"
+        title={t(lang(), "queued.title")}
         searchInTitle
-        titlePlaceholder="Search queued prompts"
+        titlePlaceholder={t(lang(), "queued.search")}
         focusTarget={focus}
         options={[
           ...queuedRows.map((prompt, index) => ({
             title: prompt.text,
             value: { kind: (prompt.kind === "goal" ? "goal" : "queued") as "queued" | "goal" | "improve" | "timer", id: prompt.id },
-            footer: `${index + 1} of ${queuedRows.length}`,
+            footer: t(lang(), "queued.position", { index: String(index + 1), count: String(queuedRows.length) }),
             gutter: () => (
               <ReorderChevrons
                 upEnabled={index > 0}
@@ -1152,7 +1152,7 @@ export function Session(props: {
           ...improves.map((entry, index) => ({
             title: entry.text,
             value: { kind: "improve" as "queued" | "improve" | "timer", id: entry.id },
-            footer: entry.status === "done" ? "improve · done" : "improve · pending",
+            footer: entry.status === "done" ? t(lang(), "queued.improveDone") : t(lang(), "queued.improvePending"),
             gutter: () => (
               <ReorderChevrons
                 upEnabled={index > 0}
@@ -1163,12 +1163,12 @@ export function Session(props: {
             ),
           })),
           ...timerRows.map((timer) => ({
-            title: timer.instruction ?? "(ring only)",
+            title: timer.instruction ?? t(lang(), "queued.ringOnly"),
             value: { kind: "timer" as "queued" | "improve" | "timer", id: timer.id },
             // Live countdown: the expression binds to the store's ticker signal.
             footer: (
               <>
-                timer · [t-:{formatCountdown(timer.endsAt - timerStore.now())}]
+                {t(lang(), "queued.timer")} · [t-:{formatCountdown(timer.endsAt - timerStore.now())}]
               </>
             ),
             footerColor: theme.text.feedback.warning.base,
@@ -1184,7 +1184,7 @@ export function Session(props: {
         actions={[
           {
             command: "queued_prompt.delete",
-            title: "delete",
+            title: t(lang(), "queued.delete"),
             onTrigger: (option) => {
               if (option.value.kind === "timer") {
                 timerStore.stop(option.value.id)
@@ -1203,11 +1203,11 @@ export function Session(props: {
           },
           {
             command: "queued_prompt.undo",
-            title: "undo",
+            title: t(lang(), "queued.undo"),
             onTrigger: (option) => undoQueuedOption(option),
           },
         ]}
-        footerHints={[{ title: "steer", label: "enter", group: "primary" }]}
+        footerHints={[{ title: t(lang(), "queued.steer"), label: "enter", group: "primary" }]}
       />
     ))
   }

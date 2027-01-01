@@ -37,7 +37,7 @@ export function DialogHighlights(props: { version: string; items: ReadonlyArray<
   return (
     <DialogLayout
       header={<DialogHeader title={t(lang(), "highlights.whatsNew", { version: props.version })} />}
-      footer={{ actions: { primary: [{ title: "ok", key: "enter", onTrigger: () => dialog.clear() }] } }}
+      footer={{ actions: { primary: [{ title: t(lang(), "common.ok"), key: "enter", onTrigger: () => dialog.clear() }] } }}
       legacyFooter={
         <box flexDirection="row" justifyContent="space-between" alignItems="center">
           <DialogFooter actions={{ secondary: [{ title: t(lang(), "highlights.scroll"), key: "↑/↓" }] }} />

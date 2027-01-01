@@ -3,16 +3,20 @@ import { type DialogContext, useDialog } from "../ui/dialog"
 import { useClient } from "../context/client"
 import { useToast } from "../ui/toast"
 import { errorMessage } from "../util/error"
+import { useConfig } from "../config"
+import { t } from "../i18n"
 
 export function DialogSessionRename(props: { sessionID: string; currentTitle?: string }) {
   const dialog = useDialog()
   const client = useClient()
   const toast = useToast()
+  const config = useConfig()
+  const lang = () => config.data.language
 
   return (
     <DialogPrompt
-      title="Rename session"
-      placeholder="Session title"
+      title={t(lang(), "session.rename")}
+      placeholder={t(lang(), "session.titlePlaceholder")}
       value={props.currentTitle}
       onConfirm={(value) => {
         const title = value.trim()

@@ -2,6 +2,8 @@ import { Plugin } from "@opencode/plugin/tui"
 import { withTimestampedFallback } from "@opencode/util/session-title-fallback"
 import { createMemo, For, Show, createSignal, onCleanup } from "solid-js"
 import { Locale } from "../../util/locale"
+import { useConfig } from "../../config"
+import { t } from "../../i18n"
 import { SidebarHeading } from "./section"
 
 const AGENT_LIMIT = 6
@@ -16,6 +18,8 @@ type AgentEntry = {
 
 /** Ambient child-agent list for the current session (EVO sidebar addition). */
 export function SidebarAgents(props: { context: Plugin.Context; sessionID: string }) {
+  const config = useConfig()
+  const lang = () => config.data.language
   const theme = props.context.theme
   const data = props.context.data
   // Finished members leave the rail once they sit idle for over an hour; the
@@ -66,7 +70,7 @@ export function SidebarAgents(props: { context: Plugin.Context; sessionID: strin
   return (
     <Show when={agents().length > 0}>
       <box>
-        <SidebarHeading title="Agents" theme={theme}>
+        <SidebarHeading title={t(lang(), "agent.title")} theme={theme}>
           <Show when={running() > 0}>
             <text fg={theme.text.feedback.warning.base}>{running()} running</text>
           </Show>

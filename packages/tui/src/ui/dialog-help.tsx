@@ -84,7 +84,7 @@ export function DialogHelp() {
 
   return (
     <DialogLayout
-      header={<DialogHeader title="Help" closeLabel="esc/enter" />}
+      header={<DialogHeader title={t(lang(), "help.title")} closeLabel="esc/enter" />}
       footer={{ actions: { primary: [{ title: "ok", key: "enter", onTrigger: () => dialog.clear() }] } }}
       legacyFooter={
         <box flexDirection="row" justifyContent="flex-end">

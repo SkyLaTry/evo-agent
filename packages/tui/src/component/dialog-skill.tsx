@@ -94,7 +94,7 @@ export function DialogSkill(props: DialogSkillProps) {
 
   return (
     <DialogSelect
-      title="Skills"
+      title={t(lang(), "skill.title")}
       options={options()}
       clippedDescriptionDetail
       renderFilter={!showError() && !skills.loading}
@@ -102,8 +102,8 @@ export function DialogSkill(props: DialogSkillProps) {
       footerHints={
         width() >= 60
           ? [
-              { title: removing() ? "removing…" : "remove", label: "ctrl+r", group: "primary" as const },
-              { title: "attach to prompt", label: "enter", group: "primary" as const },
+              { title: removing() ? t(lang(), "skill.removingAction") : t(lang(), "skill.removeAction"), label: "ctrl+r", group: "primary" as const },
+              { title: t(lang(), "skill.attach"), label: "enter", group: "primary" as const },
             ]
           : []
       }
@@ -117,7 +117,7 @@ export function DialogSkill(props: DialogSkillProps) {
             if (!skill) return
             dialog.replace(() => (
               <DialogAlert
-                title="Remove skill?"
+                title={t(lang(), "skill.remove")}
                 message={`evo skill remove ${skill.name} deletes the skill directory (${skill.path}). Removal is permanent; re-add it with /marketplace or evo skill add.`}
                 onConfirm={() => {
                   dialog.replace(() => <DialogSkill location={props.location} onSelect={props.onSelect} />)

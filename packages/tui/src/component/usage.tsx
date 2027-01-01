@@ -4,6 +4,8 @@ import { TextAttributes } from "@opentui/core"
 import { useKeyboard } from "@opentui/solid"
 import { createEffect, createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js"
 import { useData } from "../context/data"
+import { useConfig } from "../config"
+import { t } from "../i18n"
 import { Keymap } from "../context/keymap"
 import { useLocal } from "../context/local"
 import { useLocation } from "../context/location"
@@ -14,8 +16,6 @@ import { totalCost, totalTokens, providerUsageRows } from "../util/provider-usag
 import { ProviderUsageTree } from "./provider-usage-tree"
 import { DialogHeader, DialogLayout, useDialog } from "../ui/dialog"
 import { useToast } from "../ui/toast"
-import { useConfig } from "../config"
-import { t } from "../i18n"
 import {
   formatDollars,
   formatDay,
@@ -91,6 +91,8 @@ export function DialogUsage() {
   const dialog = useDialog()
   const theme = useTheme().surface("dialog")
   const data = useData()
+  const config = useConfig()
+  const lang = () => config.data.language
   onMount(() => limits.load(true))
   const key = (model: ModelInfo) => `${model.providerID}/${model.id}`
   const local = createMemo(() =>
@@ -134,8 +136,8 @@ export function DialogUsage() {
 
   return (
     <DialogLayout
-      header={<DialogHeader title="Usage" />}
-      footer={{ actions: { primary: [{ title: "close", onTrigger: () => dialog.clear() }] } }}
+      header={<DialogHeader title={t(lang(), "usage.title")} />}
+      footer={{ actions: { primary: [{ title: t(lang(), "common.close"), onTrigger: () => dialog.clear() }] } }}
     >
       <Show when={local().length > 0} fallback={
         <text fg={theme.text.muted} wrapMode="word">

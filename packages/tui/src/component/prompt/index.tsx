@@ -1855,7 +1855,7 @@ export function Prompt(props: PromptProps) {
         const choice = await new Promise<"steer" | "queue" | undefined>((resolve) => {
           dialog.replace(() => (
             <DialogSelect
-              title="Goal"
+              title={t(lang(), "goal.title")}
               description="The session is working — run the goal now, or queue it behind the pending messages?"
               options={[
                 { title: t(lang(), "prompt.runGoalNow"), value: "steer" as const },
@@ -2539,7 +2539,7 @@ export function Prompt(props: PromptProps) {
               flexShrink={0}
               paddingLeft={2}
               onMouseUp={() => call.stop()}
-              title="Voice call active — click to stop"
+              title={t(lang(), "prompt.voiceCallActive")}
             >
               <text fg={call.phase() === "recording" ? theme.text.feedback.error.base : theme.text.feedback.warning.base} wrapMode="none" truncate>
                 ● CALL {call.phase()} — click to stop

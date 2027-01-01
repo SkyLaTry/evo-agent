@@ -288,7 +288,7 @@ export function DialogAgent() {
         <DialogSelect
           title={title}
           options={[
-            { title: "Clear (inherit)", value: "__clear__" as const, footer: entry.model ? `${entry.model.providerID}/${entry.model.model}` : t(lang(), "agent.defaultFooter") },
+            { title: t(lang(), "agent.clear"), value: "__clear__" as const, footer: entry.model ? `${entry.model.providerID}/${entry.model.model}` : t(lang(), "agent.defaultFooter") },
             ...models.map((model) => ({
               title: `${model.providerID}/${model.modelID}`,
               value: `${model.providerID}/${model.modelID}` as const,
@@ -354,9 +354,9 @@ export function DialogAgent() {
                 title={t(lang(), "agent.modeFor", { id })}
                 description={t(lang(), "agent.modeDesc")}
                 options={[
-                  { title: "all", value: "all" as const, footer: entry.mode === "all" ? "current" : undefined },
-                  { title: "primary", value: "primary" as const, footer: entry.mode === "primary" ? "current" : undefined },
-                  { title: "subagent", value: "subagent" as const, footer: entry.mode === "subagent" ? "current" : undefined },
+                  { title: t(lang(), "agent.modeAll"), value: "all" as const, footer: entry.mode === "all" ? t(lang(), "agent.current") : undefined },
+                  { title: t(lang(), "agent.modePrimary"), value: "primary" as const, footer: entry.mode === "primary" ? t(lang(), "agent.current") : undefined },
+                  { title: t(lang(), "agent.modeSubagent"), value: "subagent" as const, footer: entry.mode === "subagent" ? t(lang(), "agent.current") : undefined },
                 ]}
                 onSelect={(choice) => {
                   saveCustomAgent(id, { ...entry, mode: choice.value })
@@ -472,9 +472,9 @@ export function DialogAgent() {
                           title={t(lang(), "agent.modeFor", { id })}
                           description={t(lang(), "agent.modeDesc")}
                           options={[
-                            { title: "all", value: "all" as const },
-                            { title: "primary", value: "primary" as const },
-                            { title: "subagent", value: "subagent" as const },
+                            { title: t(lang(), "agent.modeAll"), value: "all" as const },
+                            { title: t(lang(), "agent.modePrimary"), value: "primary" as const },
+                            { title: t(lang(), "agent.modeSubagent"), value: "subagent" as const },
                           ]}
                           onSelect={(choice) => {
                             const entry: CustomAgentEntry = {
@@ -502,7 +502,7 @@ export function DialogAgent() {
 
   return (
     <DialogSelect
-      title="Agents"
+      title={t(lang(), "agent.title")}
       description={t(lang(), "agent.description")}
       searchInTitle
       titlePlaceholder={t(lang(), "agent.search")}

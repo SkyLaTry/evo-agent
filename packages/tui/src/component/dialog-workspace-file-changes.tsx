@@ -6,6 +6,7 @@ import { createStore } from "solid-js/store"
 import { FilePath } from "../ui/file-path"
 import { useTheme } from "../context/theme"
 import { useConfig, useNewDesigns } from "../config"
+import { t } from "../i18n"
 import {
   DIALOG_INSET,
   DialogBleed,
@@ -44,6 +45,7 @@ export function DialogWorkspaceFileChanges(props: {
   const theme = useTheme().surface("dialog")
   const overlayTheme = useTheme()
   const config = useConfig().data
+  const lang = () => config.language
   const dimensions = useTerminalDimensions()
   const scrollAcceleration = createMemo(() => getScrollAcceleration(config))
   const newDesigns = useNewDesigns()
@@ -64,7 +66,7 @@ export function DialogWorkspaceFileChanges(props: {
     dialog.clear()
   }
 
-  const confirmAction = () => props.confirm ?? { title: "confirm", key: "enter" }
+  const confirmAction = () => props.confirm ?? { title: t(lang(), "common.submit"), key: "enter" }
 
   useKeyboard((evt) => {
     if (evt.eventType === "release") return
@@ -103,7 +105,7 @@ export function DialogWorkspaceFileChanges(props: {
       footer={{
         actions: {
           primary: [
-            { title: "cancel", key: "esc", onTrigger: () => choose("no") },
+            { title: t(lang(), "common.cancel"), key: "esc", onTrigger: () => choose("no") },
             { title: confirmAction().title, key: confirmAction().key, onTrigger: () => choose("yes") },
           ],
         },

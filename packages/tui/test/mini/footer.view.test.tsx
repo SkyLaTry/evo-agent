@@ -11,6 +11,7 @@ import {
 } from "@opentui/core"
 import { createTestRenderer, ManualClock } from "@opentui/core/testing"
 import { testRender } from "@opentui/solid"
+import { ConfigProvider } from "../../src/config"
 import { createSignal } from "solid-js"
 import type { FormInfo } from "@opencode/client/promise"
 import { Keymap } from "../../src/context/keymap"
@@ -239,9 +240,11 @@ async function renderFooter(
 
   const app = await testRender(
     () => (
-      <box width={input.width ?? 100} height={input.height ?? 8}>
-        <Harness />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={input.width ?? 100} height={input.height ?? 8}>
+          <Harness />
+        </box>
+      </ConfigProvider>
     ),
     {
       width: input.width ?? 100,
@@ -743,9 +746,11 @@ test("run entry content updates when live commit text changes", async () => {
 
   const app = await testRender(
     () => (
-      <box width={80} height={4}>
-        <RunEntryContent commit={commit()} theme={RUN_THEME_FALLBACK} />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={80} height={4}>
+          <RunEntryContent commit={commit()} theme={RUN_THEME_FALLBACK} />
+        </box>
+      </ConfigProvider>
     ),
     {
       width: 80,
@@ -785,9 +790,11 @@ test("run entry content preserves monochrome markdown grammar", async () => {
   })
   const app = await testRender(
     () => (
-      <box width={60} height={8}>
-        <RunEntryContent commit={commit()} theme={RUN_THEME_FALLBACK} opts={{ mono: true }} />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={60} height={8}>
+          <RunEntryContent commit={commit()} theme={RUN_THEME_FALLBACK} opts={{ mono: true }} />
+        </box>
+      </ConfigProvider>
     ),
     { width: 60, height: 8 },
   )
@@ -837,9 +844,11 @@ test("run entry content toggles unchanged live markdown between color and monoch
   }
   const app = await testRender(
     () => (
-      <box width={60} height={4}>
-        <RunEntryContent commit={commit} theme={RUN_THEME_FALLBACK} opts={{ mono: mono() }} />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={60} height={4}>
+          <RunEntryContent commit={commit} theme={RUN_THEME_FALLBACK} opts={{ mono: mono() }} />
+        </box>
+      </ConfigProvider>
     ),
     { width: 60, height: 4 },
   )
@@ -865,14 +874,16 @@ test("run entry content toggles unchanged live markdown between color and monoch
 test("run entry content eagerly renders final monochrome markdown", async () => {
   const app = await testRender(
     () => (
-      <box width={60} height={6}>
-        <RunEntryContent
-          commit={{ kind: "tool", text: "", phase: "final", source: "tool", tool: "subagent" }}
-          body={{ type: "markdown", content: "# Café →\n\n```markdown\nCafé →\n```" }}
-          theme={RUN_THEME_FALLBACK}
-          opts={{ mono: true }}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={60} height={6}>
+          <RunEntryContent
+            commit={{ kind: "tool", text: "", phase: "final", source: "tool", tool: "subagent" }}
+            body={{ type: "markdown", content: "# Café →\n\n```markdown\nCafé →\n```" }}
+            theme={RUN_THEME_FALLBACK}
+            opts={{ mono: true }}
+          />
+        </box>
+      </ConfigProvider>
     ),
     { width: 60, height: 6 },
   )
@@ -899,29 +910,31 @@ test("direct command panel renders grouped actions without catalog commands", as
 
   const app = await testRender(
     () => (
-      <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
-        <RunCommandMenuBody
-          theme={() => RUN_THEME_FALLBACK.footer}
-          commands={commands}
-          subagents={subagents}
-          queued={() => []}
-          variants={variants}
-          variantCycle="ctrl+t"
-          onClose={() => {}}
-          onAgent={() => {}}
-          onModel={() => {}}
-          onEditor={() => {}}
-          onSubagent={() => {}}
-          onQueued={() => {}}
-          onVariant={() => {}}
-          onVariantCycle={() => {}}
-          onStatus={() => status++}
-          onSettings={() => {}}
-          onCommand={() => {}}
-          onNew={() => {}}
-          onExit={() => {}}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
+          <RunCommandMenuBody
+            theme={() => RUN_THEME_FALLBACK.footer}
+            commands={commands}
+            subagents={subagents}
+            queued={() => []}
+            variants={variants}
+            variantCycle="ctrl+t"
+            onClose={() => {}}
+            onAgent={() => {}}
+            onModel={() => {}}
+            onEditor={() => {}}
+            onSubagent={() => {}}
+            onQueued={() => {}}
+            onVariant={() => {}}
+            onVariantCycle={() => {}}
+            onStatus={() => status++}
+            onSettings={() => {}}
+            onCommand={() => {}}
+            onNew={() => {}}
+            onExit={() => {}}
+          />
+        </box>
+      </ConfigProvider>
     ),
     {
       width: 100,
@@ -982,18 +995,20 @@ test.each([false, true])("settings change preferences and preview the work spinn
   const [animations, setAnimations] = createSignal(true)
   const app = await testRender(
     () => (
-      <box width="100%" height="100%">
-        <RunSettingsBody
-          theme={() => RUN_THEME_FALLBACK.footer}
-          settings={settings}
-          onClose={() => {}}
-          onChange={(change) => {
-            setSettings((current) => applyMiniSettingChange(current, change))
-          }}
-          mono={mono}
-          animations={animations()}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width="100%" height="100%">
+          <RunSettingsBody
+            theme={() => RUN_THEME_FALLBACK.footer}
+            settings={settings}
+            onClose={() => {}}
+            onChange={(change) => {
+              setSettings((current) => applyMiniSettingChange(current, change))
+            }}
+            mono={mono}
+            animations={animations()}
+          />
+        </box>
+      </ConfigProvider>
     ),
     { width: 100, height: RUN_COMMAND_PANEL_ROWS },
   )
@@ -1112,29 +1127,31 @@ test("direct command panel shows subagent entry when available", async () => {
 
   const app = await testRender(
     () => (
-      <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
-        <RunCommandMenuBody
-          theme={() => RUN_THEME_FALLBACK.footer}
-          commands={commands}
-          subagents={subagents}
-          queued={() => []}
-          variants={variants}
-          variantCycle="ctrl+t"
-          onClose={() => {}}
-          onAgent={() => {}}
-          onModel={() => {}}
-          onEditor={() => {}}
-          onSubagent={() => {}}
-          onQueued={() => {}}
-          onVariant={() => {}}
-          onVariantCycle={() => {}}
-          onStatus={() => {}}
-          onSettings={() => {}}
-          onCommand={() => {}}
-          onNew={() => {}}
-          onExit={() => {}}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
+          <RunCommandMenuBody
+            theme={() => RUN_THEME_FALLBACK.footer}
+            commands={commands}
+            subagents={subagents}
+            queued={() => []}
+            variants={variants}
+            variantCycle="ctrl+t"
+            onClose={() => {}}
+            onAgent={() => {}}
+            onModel={() => {}}
+            onEditor={() => {}}
+            onSubagent={() => {}}
+            onQueued={() => {}}
+            onVariant={() => {}}
+            onVariantCycle={() => {}}
+            onStatus={() => {}}
+            onSettings={() => {}}
+            onCommand={() => {}}
+            onNew={() => {}}
+            onExit={() => {}}
+          />
+        </box>
+      </ConfigProvider>
     ),
     {
       width: 100,
@@ -1162,29 +1179,31 @@ test("direct command panel keeps completed subagents available", async () => {
 
   const app = await testRender(
     () => (
-      <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
-        <RunCommandMenuBody
-          theme={() => RUN_THEME_FALLBACK.footer}
-          commands={commands}
-          subagents={subagents}
-          queued={() => []}
-          variants={variants}
-          variantCycle="ctrl+t"
-          onClose={() => {}}
-          onAgent={() => {}}
-          onModel={() => {}}
-          onEditor={() => {}}
-          onSubagent={() => {}}
-          onQueued={() => {}}
-          onVariant={() => {}}
-          onVariantCycle={() => {}}
-          onStatus={() => {}}
-          onSettings={() => {}}
-          onCommand={() => {}}
-          onNew={() => {}}
-          onExit={() => {}}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
+          <RunCommandMenuBody
+            theme={() => RUN_THEME_FALLBACK.footer}
+            commands={commands}
+            subagents={subagents}
+            queued={() => []}
+            variants={variants}
+            variantCycle="ctrl+t"
+            onClose={() => {}}
+            onAgent={() => {}}
+            onModel={() => {}}
+            onEditor={() => {}}
+            onSubagent={() => {}}
+            onQueued={() => {}}
+            onVariant={() => {}}
+            onVariantCycle={() => {}}
+            onStatus={() => {}}
+            onSettings={() => {}}
+            onCommand={() => {}}
+            onNew={() => {}}
+            onExit={() => {}}
+          />
+        </box>
+      </ConfigProvider>
     ),
     {
       width: 100,
@@ -1213,18 +1232,20 @@ test("direct subagent panel toggles between active and inactive subagents", asyn
 
   const app = await testRender(
     () => (
-      <box width={100} height={RUN_SUBAGENT_PANEL_ROWS}>
-        <RunSubagentSelectBody
-          theme={() => RUN_THEME_FALLBACK.footer}
-          tabs={tabs}
-          current={current}
-          onClose={() => {}}
-          onSelect={() => {}}
-          onRows={(value) => {
-            rows = value
-          }}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={100} height={RUN_SUBAGENT_PANEL_ROWS}>
+          <RunSubagentSelectBody
+            theme={() => RUN_THEME_FALLBACK.footer}
+            tabs={tabs}
+            current={current}
+            onClose={() => {}}
+            onSelect={() => {}}
+            onRows={(value) => {
+              rows = value
+            }}
+          />
+        </box>
+      </ConfigProvider>
     ),
     {
       width: 100,
@@ -1270,15 +1291,17 @@ test("direct subagent panel closes when moving up from the first item", async ()
 
   const app = await testRender(
     () => (
-      <box width={100} height={RUN_SUBAGENT_PANEL_ROWS}>
-        <RunSubagentSelectBody
-          theme={() => RUN_THEME_FALLBACK.footer}
-          tabs={tabs}
-          current={current}
-          onClose={() => closed++}
-          onSelect={() => {}}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={100} height={RUN_SUBAGENT_PANEL_ROWS}>
+          <RunSubagentSelectBody
+            theme={() => RUN_THEME_FALLBACK.footer}
+            tabs={tabs}
+            current={current}
+            onClose={() => closed++}
+            onSelect={() => {}}
+          />
+        </box>
+      </ConfigProvider>
     ),
     { width: 100, height: RUN_SUBAGENT_PANEL_ROWS },
   )
@@ -2437,9 +2460,11 @@ test("direct permission rejection submits through keymap return binding", async 
 
   const app = await testRender(
     () => (
-      <box width={100} height={18}>
-        <Harness />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={100} height={18}>
+          <Harness />
+        </box>
+      </ConfigProvider>
     ),
     { width: 100, height: 18, kittyKeyboard: true },
   )
@@ -2470,15 +2495,17 @@ test("direct model panel keeps native V2 light search and options readable on a 
 
   const app = await testRender(
     () => (
-      <box width={100} height={RUN_COMMAND_PANEL_ROWS} backgroundColor={background}>
-        <RunModelSelectBody
-          theme={() => theme.footer}
-          providers={providers}
-          current={current}
-          onClose={() => {}}
-          onSelect={() => {}}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={100} height={RUN_COMMAND_PANEL_ROWS} backgroundColor={background}>
+          <RunModelSelectBody
+            theme={() => theme.footer}
+            providers={providers}
+            current={current}
+            onClose={() => {}}
+            onSelect={() => {}}
+          />
+        </box>
+      </ConfigProvider>
     ),
     {
       width: 100,
@@ -2575,15 +2602,17 @@ test("direct agent panel shows eligible agents and marks the current agent", asy
 
   const app = await testRender(
     () => (
-      <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
-        <RunAgentSelectBody
-          theme={() => theme.footer}
-          agents={agents}
-          current={current}
-          onClose={() => {}}
-          onSelect={(agent) => (selected = agent)}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
+          <RunAgentSelectBody
+            theme={() => theme.footer}
+            agents={agents}
+            current={current}
+            onClose={() => {}}
+            onSelect={(agent) => (selected = agent)}
+          />
+        </box>
+      </ConfigProvider>
     ),
     {
       width: 100,
@@ -2625,15 +2654,17 @@ test("direct variant panel renders current variant selector", async () => {
 
   const app = await testRender(
     () => (
-      <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
-        <RunVariantSelectBody
-          theme={() => RUN_THEME_FALLBACK.footer}
-          variants={variants}
-          current={current}
-          onClose={() => {}}
-          onSelect={() => {}}
-        />
-      </box>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <box width={100} height={RUN_COMMAND_PANEL_ROWS}>
+          <RunVariantSelectBody
+            theme={() => RUN_THEME_FALLBACK.footer}
+            variants={variants}
+            current={current}
+            onClose={() => {}}
+            onSelect={() => {}}
+          />
+        </box>
+      </ConfigProvider>
     ),
     {
       width: 100,

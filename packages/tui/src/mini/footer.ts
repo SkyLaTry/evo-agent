@@ -28,6 +28,7 @@ import { CliRenderEvents, type CliRenderer, type CliRendererExternalOutputEvent 
 import { render } from "@opentui/solid"
 import { batch, createComponent, createRoot, createSignal, type Accessor, type Setter } from "solid-js"
 import { createStore, reconcile } from "solid-js/store"
+import { ConfigProvider, resolve } from "../config"
 import { Keymap } from "../context/keymap"
 import { createProgramStatus } from "../context/program-status"
 import { Locale } from "../util/locale"
@@ -354,58 +355,69 @@ export class RunFooter implements FooterApi {
     const footer = this
     void render(
       () =>
-        createComponent(Keymap.Provider, {
-          config: options.tuiConfig,
+        createComponent(ConfigProvider, {
+          // The mini footer bodies read the app language through useConfig, and
+          // RunFooter renders in its own root — cut off from the host tree's
+          // providers — so the footer provides its own config: host values over
+          // full defaults (the mini runtime always hands a resolved config).
+          config: { ...resolve({}, { terminalSuspend: process.platform !== "win32" }), ...options.tuiConfig },
           get children() {
-            return createComponent(RunFooterView, {
-              directory: options.directory,
-              state: footer.state,
-              startup: footer.startup,
-              view: footer.view,
-              subagent: footer.subagent,
-              queuedPrompts: footer.queuedPrompts,
-              findFiles: options.findFiles,
-              agents: footer.agents,
-              references: footer.references,
-              commands: footer.commands,
-              providers: footer.providers,
-              currentAgent: footer.currentAgent,
-              currentAgentID: footer.currentAgentID,
-              currentModel: footer.currentModel,
-              variants: footer.variants,
-              currentVariant: footer.currentVariant,
-              theme: footer.theme,
-              tuiConfig: options.tuiConfig,
-              get mono() {
-                return footer.miniSettings().mono
-              },
-              miniSettings: footer.miniSettings,
-              history: footer.history,
-              onSubmit: footer.handlePrompt,
-              onPermissionReply: footer.handlePermissionReply,
-              onFormReply: footer.handleFormReply,
-              onFormCancel: footer.handleFormCancel,
-              onCycle: footer.handleCycle,
-              onInterrupt: footer.handleInterrupt,
-              onQueuedPromptAction: options.onQueuedPromptAction,
-              onEditorOpen: (input) => {
-                footer.finishStartup()
-                return options.onEditorOpen(input)
-              },
-              onInputClear: footer.handleInputClear,
-              onExitRequest: footer.handleExit,
-              onRequestExit: footer.setRequestExitHandler,
-              onExit: () => footer.close(),
-              onAgentSelect: footer.handleAgentSelect,
-              onModelSelect: footer.handleModelSelect,
-              onVariantSelect: footer.handleVariantSelect,
-              onRows: footer.syncRows,
-              onLayout: footer.syncLayout,
-              onStatus: footer.setStatus,
-              onMiniSettingChange: footer.handleMiniSettingChange,
-              onSubagentSelect: options.onSubagentSelect,
-              onSubagentInterrupt: options.onSubagentInterrupt,
-            })
+            return (
+          createComponent(Keymap.Provider, {
+            config: options.tuiConfig,
+            get children() {
+              return createComponent(RunFooterView, {
+                directory: options.directory,
+                state: footer.state,
+                startup: footer.startup,
+                view: footer.view,
+                subagent: footer.subagent,
+                queuedPrompts: footer.queuedPrompts,
+                findFiles: options.findFiles,
+                agents: footer.agents,
+                references: footer.references,
+                commands: footer.commands,
+                providers: footer.providers,
+                currentAgent: footer.currentAgent,
+                currentAgentID: footer.currentAgentID,
+                currentModel: footer.currentModel,
+                variants: footer.variants,
+                currentVariant: footer.currentVariant,
+                theme: footer.theme,
+                tuiConfig: options.tuiConfig,
+                get mono() {
+                  return footer.miniSettings().mono
+                },
+                miniSettings: footer.miniSettings,
+                history: footer.history,
+                onSubmit: footer.handlePrompt,
+                onPermissionReply: footer.handlePermissionReply,
+                onFormReply: footer.handleFormReply,
+                onFormCancel: footer.handleFormCancel,
+                onCycle: footer.handleCycle,
+                onInterrupt: footer.handleInterrupt,
+                onQueuedPromptAction: options.onQueuedPromptAction,
+                onEditorOpen: (input) => {
+                  footer.finishStartup()
+                  return options.onEditorOpen(input)
+                },
+                onInputClear: footer.handleInputClear,
+                onExitRequest: footer.handleExit,
+                onRequestExit: footer.setRequestExitHandler,
+                onExit: () => footer.close(),
+                onAgentSelect: footer.handleAgentSelect,
+                onModelSelect: footer.handleModelSelect,
+                onVariantSelect: footer.handleVariantSelect,
+                onRows: footer.syncRows,
+                onLayout: footer.syncLayout,
+                onStatus: footer.setStatus,
+                onMiniSettingChange: footer.handleMiniSettingChange,
+                onSubagentSelect: options.onSubagentSelect,
+                onSubagentInterrupt: options.onSubagentInterrupt,
+              })
+            },
+          })
+            )
           },
         }),
       this.renderer,

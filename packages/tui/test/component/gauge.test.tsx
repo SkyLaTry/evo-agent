@@ -2,6 +2,8 @@
 import { expect, test } from "bun:test"
 import { RGBA } from "@opentui/core"
 import { testRender } from "@opentui/solid"
+import { ConfigProvider } from "../../src/config"
+import { createTuiResolvedConfig } from "../fixture/tui-runtime"
 import type { Context } from "@opencode/plugin/tui/context"
 import { Gauge, gaugeLevel, gaugeParts } from "../../src/component/gauge"
 import { SidebarAgents } from "../../src/feature-plugins/sidebar/agents"
@@ -71,7 +73,7 @@ test("sidebar agents lists child sessions with status", async () => {
     },
     ui: { router: { navigate: () => {} } },
   } as unknown as Context
-  const app = await testRender(() => <SidebarAgents context={context} sessionID="session" />, {
+  const app = await testRender(() => <ConfigProvider config={createTuiResolvedConfig()}><SidebarAgents context={context} sessionID="session" /></ConfigProvider>, {
     width: 40,
     height: 8,
   })
@@ -95,7 +97,7 @@ test("sidebar agents stays hidden without child sessions", async () => {
     data: { session: { family: () => ["session"] } },
     ui: { router: { navigate: () => {} } },
   } as unknown as Context
-  const app = await testRender(() => <SidebarAgents context={context} sessionID="session" />, {
+  const app = await testRender(() => <ConfigProvider config={createTuiResolvedConfig()}><SidebarAgents context={context} sessionID="session" /></ConfigProvider>, {
     width: 40,
     height: 4,
   })

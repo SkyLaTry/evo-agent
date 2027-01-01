@@ -3,6 +3,7 @@ import { expect, test } from "bun:test"
 import { BoxRenderable, RGBA, ScrollBoxRenderable, TextRenderable, type Renderable } from "@opentui/core"
 import { createTestRenderer } from "@opentui/core/testing"
 import { testRender } from "@opentui/solid"
+import { ConfigProvider } from "../../src/config"
 import { Keymap } from "../../src/context/keymap"
 import { RunFooter } from "../../src/mini/footer"
 import { RunFormBody } from "../../src/mini/footer.form"
@@ -54,14 +55,16 @@ async function renderForm(request: MiniFormRequest, width = 80, height = 20) {
   const replies: FormReply[] = []
   const app = await testRender(
     () => (
-      <RunFormBody
-        request={request}
-        theme={RUN_THEME_FALLBACK.footer}
-        onReply={(reply) => {
-          replies.push(reply)
-        }}
-        onCancel={() => {}}
-      />
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <RunFormBody
+          request={request}
+          theme={RUN_THEME_FALLBACK.footer}
+          onReply={(reply) => {
+            replies.push(reply)
+          }}
+          onCancel={() => {}}
+        />
+      </ConfigProvider>
     ),
     { width, height, kittyKeyboard: true },
   )
@@ -200,12 +203,14 @@ test("advancing fields reveals the new choice without a second Enter", async () 
 test("roomy permission prompts retain their header and padded action bar", async () => {
   const app = await testRender(
     () => (
-      <RunPermissionBody
-        request={permission}
-        theme={RUN_THEME_FALLBACK.footer}
-        block={RUN_THEME_FALLBACK.block}
-        onReply={() => {}}
-      />
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <RunPermissionBody
+          request={permission}
+          theme={RUN_THEME_FALLBACK.footer}
+          block={RUN_THEME_FALLBACK.block}
+          onReply={() => {}}
+        />
+      </ConfigProvider>
     ),
     { width: 112, height: 20 },
   )
@@ -232,14 +237,16 @@ test("roomy permission prompts retain their header and padded action bar", async
 test("roomy rejection keeps the editor and confirmation hints inline", async () => {
   const app = await testRender(
     () => (
-      <Keymap.Provider config={createTuiResolvedConfig()}>
-        <RunPermissionBody
-          request={permission}
-          theme={RUN_THEME_FALLBACK.footer}
-          block={RUN_THEME_FALLBACK.block}
-          onReply={() => {}}
-        />
-      </Keymap.Provider>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <Keymap.Provider config={createTuiResolvedConfig()}>
+          <RunPermissionBody
+            request={permission}
+            theme={RUN_THEME_FALLBACK.footer}
+            block={RUN_THEME_FALLBACK.block}
+            onReply={() => {}}
+          />
+        </Keymap.Provider>
+      </ConfigProvider>
     ),
     { width: 112, height: 20, kittyKeyboard: true },
   )
@@ -268,28 +275,30 @@ test.each([false, true])("picked options budget their full ordinal and selection
     const description = width === 16 ? "prod" : "d".repeat(85) + "_END_LAST"
     const app = await testRender(
       () => (
-        <RunFormBody
-          request={{
-            ...form,
-            fields: [
-              {
-                key: "target",
-                type: "string",
-                title: "Target",
-                default: "target-12",
-                options: Array.from({ length: 12 }, (_, index) => ({
-                  value: `target-${index + 1}`,
-                  label: "Deploy",
-                  description,
-                })),
-              },
-            ],
-          }}
-          theme={RUN_THEME_FALLBACK.footer}
-          mono={mono}
-          onReply={() => {}}
-          onCancel={() => {}}
-        />
+        <ConfigProvider config={createTuiResolvedConfig()}>
+          <RunFormBody
+            request={{
+              ...form,
+              fields: [
+                {
+                  key: "target",
+                  type: "string",
+                  title: "Target",
+                  default: "target-12",
+                  options: Array.from({ length: 12 }, (_, index) => ({
+                    value: `target-${index + 1}`,
+                    label: "Deploy",
+                    description,
+                  })),
+                },
+              ],
+            }}
+            theme={RUN_THEME_FALLBACK.footer}
+            mono={mono}
+            onReply={() => {}}
+            onCancel={() => {}}
+          />
+        </ConfigProvider>
       ),
       { width, height: 20, kittyKeyboard: true },
     )
@@ -324,14 +333,16 @@ test.each([
   const replies: PermissionReply[] = []
   const app = await testRender(
     () => (
-      <RunPermissionBody
-        request={permission}
-        theme={RUN_THEME_FALLBACK.footer}
-        block={RUN_THEME_FALLBACK.block}
-        onReply={(reply) => {
-          replies.push(reply)
-        }}
-      />
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <RunPermissionBody
+          request={permission}
+          theme={RUN_THEME_FALLBACK.footer}
+          block={RUN_THEME_FALLBACK.block}
+          onReply={(reply) => {
+            replies.push(reply)
+          }}
+        />
+      </ConfigProvider>
     ),
     { ...size, kittyKeyboard: true },
   )
@@ -474,13 +485,15 @@ test("form review scrolls from the first answer to the last", async () => {
   }
   const app = await testRender(
     () => (
-      <RunFormBody
-        request={request}
-        theme={RUN_THEME_FALLBACK.footer}
-        state={{ ...createFormBodyState(request), field: 12 }}
-        onReply={() => {}}
-        onCancel={() => {}}
-      />
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <RunFormBody
+          request={request}
+          theme={RUN_THEME_FALLBACK.footer}
+          state={{ ...createFormBodyState(request), field: 12 }}
+          onReply={() => {}}
+          onCancel={() => {}}
+        />
+      </ConfigProvider>
     ),
     { width: 24, height: 8, kittyKeyboard: true },
   )
@@ -500,20 +513,22 @@ test("form review scrolls from the first answer to the last", async () => {
 test("long permission paths, diffs and persistent scopes remain keyboard accessible", async () => {
   const app = await testRender(
     () => (
-      <RunPermissionBody
-        request={{
-          ...permission,
-          action: "edit",
-          save: [...Array.from({ length: 8 }, (_, index) => `/project/resource-${index}/*`), ...permission.save!],
-          resources: ["/project/long/path/to/sensitive/configuration/auth.ts"],
-          metadata: {
-            diff: "--- a/auth.ts\n+++ b/auth.ts\n@@ -10000,2 +10000,2 @@\n-const allow = false\n+DIFF_SENTINEL\n return allow\n",
-          },
-        }}
-        theme={RUN_THEME_FALLBACK.footer}
-        block={RUN_THEME_FALLBACK.block}
-        onReply={() => {}}
-      />
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <RunPermissionBody
+          request={{
+            ...permission,
+            action: "edit",
+            save: [...Array.from({ length: 8 }, (_, index) => `/project/resource-${index}/*`), ...permission.save!],
+            resources: ["/project/long/path/to/sensitive/configuration/auth.ts"],
+            metadata: {
+              diff: "--- a/auth.ts\n+++ b/auth.ts\n@@ -10000,2 +10000,2 @@\n-const allow = false\n+DIFF_SENTINEL\n return allow\n",
+            },
+          }}
+          theme={RUN_THEME_FALLBACK.footer}
+          block={RUN_THEME_FALLBACK.block}
+          onReply={() => {}}
+        />
+      </ConfigProvider>
     ),
     { width: 24, height: 8 },
   )
@@ -587,26 +602,28 @@ test("scrolling a choice offscreen reveals it before submission and survives res
 test.each([16, 24, 80])("text form keeps its editor, error and controls at %s x 8", async (width) => {
   const app = await testRender(
     () => (
-      <Keymap.Provider config={createTuiResolvedConfig()}>
-        <RunFormBody
-          request={{
-            ...form,
-            fields: [
-              {
-                key: "service",
-                type: "string",
-                title: "Service",
-                required: true,
-                description:
-                  "Choose the service name for deployment. This name will be used to create production resources and route incoming requests to the correct application.",
-              },
-            ],
-          }}
-          theme={RUN_THEME_FALLBACK.footer}
-          onReply={() => {}}
-          onCancel={() => {}}
-        />
-      </Keymap.Provider>
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <Keymap.Provider config={createTuiResolvedConfig()}>
+          <RunFormBody
+            request={{
+              ...form,
+              fields: [
+                {
+                  key: "service",
+                  type: "string",
+                  title: "Service",
+                  required: true,
+                  description:
+                    "Choose the service name for deployment. This name will be used to create production resources and route incoming requests to the correct application.",
+                },
+              ],
+            }}
+            theme={RUN_THEME_FALLBACK.footer}
+            onReply={() => {}}
+            onCancel={() => {}}
+          />
+        </Keymap.Provider>
+      </ConfigProvider>
     ),
     { width, height: 8, kittyKeyboard: true },
   )
@@ -633,15 +650,17 @@ test("external form exposes its complete URL and state-specific actions", async 
   const url = "https://identity.example.test/oauth/authorize?client_id=opencode&redirect_uri=URL_SENTINEL"
   const app = await testRender(
     () => (
-      <RunFormBody
-        request={{ ...form, fields: [{ key: "auth", type: "external", title: "Sign in", url }] }}
-        theme={RUN_THEME_FALLBACK.footer}
-        openExternal={async (value) => {
-          opened.push(value)
-        }}
-        onReply={() => {}}
-        onCancel={() => {}}
-      />
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <RunFormBody
+          request={{ ...form, fields: [{ key: "auth", type: "external", title: "Sign in", url }] }}
+          theme={RUN_THEME_FALLBACK.footer}
+          openExternal={async (value) => {
+            opened.push(value)
+          }}
+          onReply={() => {}}
+          onCancel={() => {}}
+        />
+      </ConfigProvider>
     ),
     { width: 24, height: 8, kittyKeyboard: true },
   )
@@ -666,13 +685,15 @@ test.each([false, true])("wrapped permission characters stay outside the scrollb
   const theme = mono ? RUN_THEME_MONO : RUN_THEME_FALLBACK
   const app = await testRender(
     () => (
-      <RunPermissionBody
-        request={{ ...permission, resources: [alphabet] }}
-        theme={theme.footer}
-        block={theme.block}
-        mono={mono}
-        onReply={() => {}}
-      />
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <RunPermissionBody
+          request={{ ...permission, resources: [alphabet] }}
+          theme={theme.footer}
+          block={theme.block}
+          mono={mono}
+          onReply={() => {}}
+        />
+      </ConfigProvider>
     ),
     { width: 24, height: 20 },
   )
@@ -700,19 +721,21 @@ test.each([
   let closed = 0
   const app = await testRender(
     () => (
-      <RunFooterSubagentBody
-        active={() => true}
-        theme={() => RUN_THEME_FALLBACK}
-        tab={() => ({ sessionID: "child", label: "Explore", description: "Inspect authentication", status: "running" })}
-        index={() => 12}
-        total={() => 12}
-        detail={() => ({ commits: [{ kind: "system", source: "system", phase: "final", text: "Activity" }] })}
-        interrupt={() => "ctrl+d"}
-        onCycle={() => {}}
-        onClose={() => {
-          closed++
-        }}
-      />
+      <ConfigProvider config={createTuiResolvedConfig()}>
+        <RunFooterSubagentBody
+          active={() => true}
+          theme={() => RUN_THEME_FALLBACK}
+          tab={() => ({ sessionID: "child", label: "Explore", description: "Inspect authentication", status: "running" })}
+          index={() => 12}
+          total={() => 12}
+          detail={() => ({ commits: [{ kind: "system", source: "system", phase: "final", text: "Activity" }] })}
+          interrupt={() => "ctrl+d"}
+          onCycle={() => {}}
+          onClose={() => {
+            closed++
+          }}
+        />
+      </ConfigProvider>
     ),
     { ...size, kittyKeyboard: true },
   )

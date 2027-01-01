@@ -1,5 +1,7 @@
 /** @jsxImportSource @opentui/solid */
 import { testRender } from "@opentui/solid"
+import { ConfigProvider } from "../../src/config"
+import { createTuiResolvedConfig } from "../fixture/tui-runtime"
 import { Keymap } from "../../src/context/keymap"
 import { resolve } from "../../src/config"
 import { expect, test } from "bun:test"
@@ -98,7 +100,7 @@ async function renderSubagent(interrupt: "ctrl+i" | "none") {
     )
   }
 
-  const app = await testRender(() => <Harness />, { width: 100, height: 8, kittyKeyboard: true })
+  const app = await testRender(() => <ConfigProvider config={createTuiResolvedConfig()}><Harness /></ConfigProvider>, { width: 100, height: 8, kittyKeyboard: true })
   return { app, interrupted }
 }
 

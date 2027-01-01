@@ -466,11 +466,14 @@ export function resolve(
     language: input.language ?? "en",
     attention: {
       notifications: input.attention?.notifications ?? false,
-      sound: input.attention?.sound ?? false,
+      // Attention sounds and the celebration sound are on by default (owner
+      // request 2027-01-01); users disable them in Settings → attention or
+      // per install in cli.json.
+      sound: input.attention?.sound ?? true,
       volume: input.attention?.volume ?? 0.4,
       sound_pack: input.attention?.sound_pack ?? "opencode.default",
       sounds: input.attention?.sounds ?? {},
-      celebration: input.attention?.celebration ?? false,
+      celebration: input.attention?.celebration ?? true,
     },
     voice: {
       enabled: input.voice?.enabled ?? false,

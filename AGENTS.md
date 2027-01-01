@@ -80,7 +80,10 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   metadata override in `packages/core/src/session/context.ts`).
 - Sounds and voice synthesis are TUI-local: the `celebrate` tool publishes
   `tui.command.execute`, and TTS (`/voice`, Edge/ElevenLabs/Voicebox) runs in
-  the TUI. Their `cli.json` settings are also read by the server (celebrate,
+  the TUI. Attention sounds (`attention.sound`) and the celebration sound
+  (`attention.celebration`) are **on by default** (owner request 2027-01-01;
+  resolve defaults in `config/index.tsx`, disable in Settings → attention);
+  OS notifications (`attention.notifications`) and voice stay opt-in. Their `cli.json` settings are also read by the server (celebrate,
   subagent-model preference, harness auto-refine) — do not assume they are
   TUI-only files (`docs/EVO-VOICE.md`).
 - Model-selection rows show each model's maximum context window as

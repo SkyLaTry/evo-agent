@@ -1,7 +1,9 @@
 # EVO sounds and voice
 
 Two separate systems: short sound effects (attention + celebration) and
-spoken text-to-speech (voice). Both are opt-in and TUI-local.
+spoken text-to-speech (voice). Attention + celebration sounds are on by
+default (owner request 2027-01-01 — disable in Settings → attention or
+`cli.json`); voice stays opt-in. Both are TUI-local.
 
 ## Completion and attention sounds (already existed)
 
@@ -15,7 +17,7 @@ Settings: `/settings` → Alerts → Sounds / Volume.
 
 ## Celebration sound and the `celebrate` tool (new)
 
-- `attention.celebration` (default off) enables a separate celebration sound.
+- `attention.celebration` (default on) enables a separate celebration sound.
   It is independent of `attention.sound`, and uses the
   `celebration` sound name, so `attention.sounds.celebration` can point at a
   custom file.

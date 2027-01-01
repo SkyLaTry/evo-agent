@@ -27,7 +27,7 @@ const TuiSettings = Schema.Struct({
 })
 const decodeSettings = Schema.decodeUnknownOption(Schema.fromJsonString(TuiSettings))
 
-const DESCRIPTION = `Play the user's short celebration sound. Use it after a genuine success the user would enjoy noticing (a finished task, a fixed bug, a passing suite), not for routine steps or failures. The sound is opt-in: it is silent when the user disabled celebration sounds, so do not mention silence as an error.`
+const DESCRIPTION = `Play the user's short celebration sound. Use it after a genuine success the user would enjoy noticing (a finished task, a fixed bug, a passing suite), not for routine steps or failures. The sound is configurable: it is silent when the user disabled celebration sounds, so do not mention silence as an error.`
 
 export const Plugin = {
   id: "opencode.tool.celebrate",

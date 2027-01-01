@@ -6,7 +6,7 @@ import { Global } from "@opencode/util/global"
 import { Config } from "../config.js"
 import { ConfigDiscovery } from "../config/discovery.js"
 
-// Provider context windows change underneath running sessions — a Magnitude
+// Provider context windows change underneath running sessions — a model
 // reload swaps the loaded model's window — while EVO shows, compacts and
 // budgets against its own config override. These checkpoints mirror the
 // provider's truth back into `providers.<id>.models.<modelID>.limit.context`

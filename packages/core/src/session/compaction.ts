@@ -310,7 +310,7 @@ export const layer = Layer.effect(
       const context = trigger.context
 
       // Provider context-window sync checkpoint (throttled, fire-and-forget): a
-      // provider's loaded window can change under a running session (a Magnitude
+      // provider's loaded window can change under a running session (a model
       // reload), while EVO shows and compacts against its own config override.
       // Auto triggers check at half the configured window; an overflow trigger
       // means the provider just rejected this context as too long.

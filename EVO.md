@@ -15,8 +15,8 @@ behind Yodia's built-in agent seat and ships as its own CLI: `evo`. It is
   `LICENSES-MIT-OpenCode.txt` and `NOTICE.md`. Internal `@opencode/*`
   package names and the `opencode` integration IDs stay as upstream — only
   user-visible branding changes.
-- **Not in this product:** agent swarms and LAN/Tailscale mirroring are
-  deliberately absent here.
+- **Not in this product:** certain experimental features are deliberately
+  absent here.
 - **Default behaviour:** exactly OpenCode, apart from EVO visual branding
   (`EVO` logo/title, default `evo` theme in main/mini TUI, one-time splash,
   sidebar pet on by default, `ctrl+enter` queues a message). No forced RLM,

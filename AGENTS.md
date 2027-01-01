@@ -3,8 +3,8 @@
 This is **EVO**, Yodia's default agent engine: a fork of OpenCode (`dev` @
 `262817d`), packaged Apache-2.0 with the upstream MIT notice retained
 (`LICENSE`, `LICENSES-MIT-OpenCode.txt`, `NOTICE.md`). Charter: `EVO.md`;
-RLM design: `docs/EVO-RLM.md`. Work branch: `main`. Agent swarms and
-LAN/Tailscale mirroring are deliberately absent. Push and release follow the Yodia engine
+RLM design: `docs/EVO-RLM.md`. Work branch: `main`. Certain experimental
+features are deliberately absent from this fork. Push and release follow the Yodia engine
 flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
 `Skylatry <support@yodia.org>`.
 

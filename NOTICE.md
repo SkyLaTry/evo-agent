@@ -23,5 +23,5 @@ This tree is the **agent engine** (CLI `evo`) — Yodia's default agent —
 not the Yodia desktop. The desktop is **AGPL-3.0-or-later** (separate repo).
 See Yodia `docs/LICENSE-ARCHITECTURE.md`.
 
-- Agent swarms and LAN/Tailscale mirroring are not part of this repository.
+- Certain experimental features are not part of this repository.
 - The RLM design builds on OpenCode's Code Mode.

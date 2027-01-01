@@ -32,8 +32,8 @@ export class RepetitionLoopError extends Schema.TaggedError<RepetitionLoopError>
 }) {}
 
 /**
- * A local engine produced NaN/Inf logits and refused to sample (Magnitude:
- * "sampling distribution is nonfinite"). One retry usually lands on a clean
+ * A local engine produced NaN/Inf logits and refused to sample (the engine
+ * reported "sampling distribution is nonfinite"). One retry usually lands on a clean
  * graph replay; after two failed retries the long replayed context itself
  * is the likely trigger, so the runner compacts once instead of burning
  * the whole retry allowance on the same prompt.

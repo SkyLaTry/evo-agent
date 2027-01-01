@@ -64,7 +64,7 @@ memchr = "2"
 oxc_allocator = "0.159"
 oxc_ast = "0.159"
 oxc_ast_visit = "0.159"
-oxc_parser = { version = "0.159", default-features = false }
+oxc_parser = { version = "0.165", default-features = false }
 oxc_regular_expression = "0.159"
 oxc_span = "0.159"
 # Script plugins, behind opencode-plugin's default feature `script`: psychoscript's VM and compiler at the 0.6.0

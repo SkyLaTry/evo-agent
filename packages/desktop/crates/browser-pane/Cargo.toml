@@ -36,7 +36,7 @@ tar-zst = { path = "../tar-zst", optional = true }
 # without locking or writing to the snapshot directory.
 leveldb-ro = { path = "../leveldb-ro", optional = true }
 ring = { version = "0.17", optional = true }
-rusqlite = { version = "0.41", default-features = false, features = ["bundled", "cache", "limits"], optional = true }
+rusqlite = { version = "0.44", default-features = false, features = ["bundled", "cache", "limits"], optional = true }
 
 [target.'cfg(unix)'.dependencies]
 libc = { version = "0.2", optional = true }

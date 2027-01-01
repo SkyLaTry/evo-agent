@@ -1,6 +1,6 @@
 # Changelog
 
-Release notes for OpenCode V2, newest first.
+Release notes for EVO (Yodia's default agent engine), newest first.
 
 ## v2.6.8 — 2026-12-31
 

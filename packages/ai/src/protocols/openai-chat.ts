@@ -949,7 +949,7 @@ const detectZaiToolStream = (provider: string, baseURL: string | undefined, mode
   return true
 }
 
-// Self-hosted servers (llama.cpp, LM Studio, Ollama, vLLM, Magnitude and the like) render the model's
+// Self-hosted servers (llama.cpp, LM Studio, Ollama, vLLM and the like) render the model's
 // embedded chat template themselves. Many templates key a tool result by its `name`, or rescan the whole
 // history for the matching tool call when `name` is absent — quadratic, and Minja-backed servers reject
 // long histories once the template's step budget is spent. Sending `name` alongside `tool_call_id` is

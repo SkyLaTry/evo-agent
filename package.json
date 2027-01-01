@@ -144,6 +144,7 @@
     "protobufjs"
   ],
   "overrides": {
+    "ws": "8.23.4",
     "@opentui/core": "catalog:",
     "@opentui/keymap": "catalog:",
     "@opentui/solid": "catalog:",

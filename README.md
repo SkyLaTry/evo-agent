@@ -97,8 +97,10 @@ message, `shift+enter` for a newline, `F1` for the hotkey menu, and
 EVO detects a running [Yodia Smart Router](https://github.com/SkyLaTry/yodia-smart-router)
 (`ysr`) automatically — a local-first, OpenAI-compatible router for GGUF
 models on your own hardware. The full-stack install above sets it up for
-you; standalone, the YSR repository ships prebuilt `ysr` binaries (no
-Node.js needed) plus `install.ps1` / `install.sh`. Start the router
+you; standalone, the YSR repository ships prebuilt `ysr` binaries for every
+platform (no Node.js needed — download, verify against the `.sha256`, run;
+its `install.ps1` / `install.sh` are development source-build installers).
+Start the router
 (`ysr serve`, default `http://127.0.0.1:18765`) and its models appear under
 the provider `yodia-smart-router` in the model picker. On a fresh install
 with no local models, EVO guides the first setup: a free online model to

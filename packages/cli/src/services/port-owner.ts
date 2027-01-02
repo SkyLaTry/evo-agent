@@ -19,9 +19,16 @@ export const describe = Effect.fnUntraced(function* (
     const image = (yield* run("tasklist", ["/FI", `PID eq ${pid}`, "/FO", "CSV", "/NH"], timeout)).match(/^"([^"]+)"/)
     return image ? `PID ${pid} (${image[1]})` : `PID ${pid}`
   }
-  const pid = listeners(yield* run("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-Fpn"], timeout)).find(
-    (listener) => matches(listener.address, hostname),
+  // Prefer ss (netlink, milliseconds) over lsof (scans every process's fds — seconds on busy hosts); fall back to
+  // lsof when ss names no holder (e.g. another user's process, which neither can attribute without root).
+  const fromSs = unixListeners(yield* run("ss", ["-tlnpH"], timeout)).find(
+    (listener) => listener.port === String(port) && matches(listener.address, hostname),
   )?.pid
+  const pid =
+    fromSs ??
+    listeners(yield* run("lsof", ["-nP", `-iTCP:${port}`, "-sTCP:LISTEN", "-Fpn"], timeout)).find(
+      (listener) => matches(listener.address, hostname),
+    )?.pid
   if (pid === undefined) return undefined
   const command = (yield* run("ps", ["-o", "command=", "-p", pid], timeout)).replace(/\s+/g, " ")
   if (!command) return `PID ${pid}`
@@ -104,6 +111,21 @@ function windowsListeners(output: string) {
         address: address === "0.0.0.0" || address === "::" ? "*" : address,
       },
     ]
+  })
+}
+
+// `ss -tlnpH` rows: State Recv-Q Send-Q Local Peer users:(("name",pid=N,fd=M)). Unlike the port-scoped lsof query
+// this lists every listener, so callers must match the port too. Wildcard listeners print as 0.0.0.0 / [::] where
+// lsof prints `*`; the pid regex keys on the `",pid=` separator so a process name can't steer it.
+function unixListeners(output: string) {
+  return output.split("\n").flatMap((line) => {
+    const columns = line.trim().split(/\s+/)
+    const local = columns[3]
+    const pid = line.match(/",pid=(\d+)/)?.[1]
+    if (local === undefined || pid === undefined) return []
+    const port = local.slice(local.lastIndexOf(":") + 1)
+    const address = local.slice(0, local.lastIndexOf(":")).replace(/^\[(.*)\]$/, "$1")
+    return [{ pid, port, address: address === "0.0.0.0" || address === "::" ? "*" : address }]
   })
 }
 

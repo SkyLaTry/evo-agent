@@ -22,8 +22,10 @@ import {
   isSpeechFrame,
   matchesWakeword,
   pcmToWav,
+  resolveCaptureMicrophone,
   shouldAutoSend,
   transcribeFile,
+  trimToSpeech,
   which,
   whisperLanguage,
   type Readiness,
@@ -59,8 +61,8 @@ type CallContextValue = {
 
 const Context = createContext<CallContextValue>()
 
-function modelPathOf(call: { model: string }) {
-  return call.model || defaultModelPath()
+function modelPathOf(call: { model: string }, language: string | undefined) {
+  return call.model || defaultModelPath(language)
 }
 
 /**
@@ -105,7 +107,7 @@ export function CallProvider(props: ParentProps) {
       which("whisper-cli"),
       discoverMicrophones(process.platform),
     ])
-    const modelPath = modelPathOf(call)
+    const modelPath = modelPathOf(call, config.data.language)
     const result = evaluateCallReadiness({
       ffmpeg,
       whisper,
@@ -146,9 +148,17 @@ export function CallProvider(props: ParentProps) {
 
   const finishRecording = async (samples: Int16Array) => {
     setPhase("transcribing")
-    const file = await tempWav(samples)
+    // Whisper hallucinates over silence tails ("you", "thank you") — trim to
+    // the spoken part first; a buffer with no speech means nothing was said
+    // after the wake word, so listening simply resumes.
+    const speech = trimToSpeech(samples)
+    if (speech.length === 0) {
+      resumeListening()
+      return
+    }
+    const file = await tempWav(speech)
     try {
-      const text = await transcribeFile(modelPathOf(config.data.call), file, whisperLanguage(config.data.language))
+      const text = await transcribeFile(modelPathOf(config.data.call, config.data.language), file, whisperLanguage(config.data.language))
       if (phase() === "off") return
       if (!text) {
         resumeListening()
@@ -168,7 +178,10 @@ export function CallProvider(props: ParentProps) {
   }
 
   const listen = async () => {
-    const proc = Bun.spawn(["ffmpeg", ...captureArgs(process.platform, config.data.call.microphone)], {
+    // Windows dshow captures by exact device name — an empty selection has to
+    // resolve to a real device before the capture argv is built.
+    const microphone = await resolveCaptureMicrophone(process.platform, config.data.call.microphone)
+    const proc = Bun.spawn(["ffmpeg", ...captureArgs(process.platform, microphone)], {
       stdout: "pipe",
       stderr: "pipe",
     })
@@ -201,7 +214,7 @@ export function CallProvider(props: ParentProps) {
                 const file = await tempWav(snapshot)
                 try {
                   const text = await transcribeFile(
-                    modelPathOf(config.data.call),
+                    modelPathOf(config.data.call, config.data.language),
                     file,
                     whisperLanguage(config.data.language),
                   )
@@ -282,10 +295,14 @@ export function CallProvider(props: ParentProps) {
   onCleanup(stop)
 
   // Persisted calls re-arm on open (readiness-checked); without the tick,
-  // every restart starts disabled.
+  // every restart starts disabled. Armed once per provider lifetime — a later
+  // config edit (e.g. the wake word in setup) must not silently restart a call
+  // the user stopped.
+  let persistArmed = false
   createEffect(() => {
     const call = config.data.call
-    if (!call.persist || !call.wakeword) return
+    if (persistArmed || !call.persist || !call.wakeword || process.env.EVOX_MIRROR_CHILD === "1") return
+    persistArmed = true
     const timer = setTimeout(() => void start(), 1_000)
     onCleanup(() => clearTimeout(timer))
   })

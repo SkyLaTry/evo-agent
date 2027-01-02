@@ -67,6 +67,28 @@ export function isSpeechFrame(samples: Int16Array) {
   return rms(samples) >= SPEECH_RMS_THRESHOLD
 }
 
+/**
+ * Trim leading and trailing non-speech frames (±100 ms pad) so whisper never
+ * hallucinates on silence — the classic "you"/"thank you" it invents over a
+ * silent tail, which would otherwise land in the composer or auto-send after
+ * a wake word. An audio buffer holding no speech frame at all trims to empty:
+ * callers treat that as "nothing was said" and skip transcription.
+ */
+export function trimToSpeech(samples: Int16Array, frameSamples = 3200, padSamples = 1600): Int16Array {
+  let first = -1
+  let last = -1
+  for (let start = 0; start + frameSamples <= samples.length; start += frameSamples) {
+    if (isSpeechFrame(samples.subarray(start, start + frameSamples))) {
+      if (first === -1) first = start
+      last = start + frameSamples
+    }
+  }
+  if (first === -1) return new Int16Array(0)
+  const from = Math.max(0, first - padSamples)
+  const to = Math.min(samples.length, last + padSamples)
+  return samples.subarray(from, to)
+}
+
 /** Encode mono 16-bit PCM as a WAV byte array whisper-cli can read. */
 export function pcmToWav(samples: Int16Array, sampleRate = SAMPLE_RATE) {
   const data = new Uint8Array(samples.length * 2)
@@ -151,8 +173,17 @@ export function whisperArgs(model: string, file: string, language: "en" | "de" =
   return ["-m", model, "-f", file, "-nt", "-l", language]
 }
 
-export function defaultModelPath() {
-  return join(homedir(), ".cache", "evo", "whisper", "ggml-base.en.bin")
+/**
+ * The whisper model for the app language: German transcribes with the
+ * multilingual `ggml-base.bin` (an `.en`-only model cannot speak `-l de`),
+ * English keeps the smaller English-optimized model.
+ */
+export function defaultModelFile(appLanguage: string | undefined): string {
+  return appLanguage === "ger" ? "ggml-base.bin" : "ggml-base.en.bin"
+}
+
+export function defaultModelPath(appLanguage?: string) {
+  return join(homedir(), ".cache", "evo", "whisper", defaultModelFile(appLanguage))
 }
 
 export function modelURL(modelFile: string) {
@@ -266,6 +297,32 @@ export async function runCommand(command: string, args: string[]): Promise<strin
   return stdout || stderr
 }
 
+/** Like runCommand but stdout-only: tools that log to stderr (whisper-cli)
+ * must never have their log lines mistaken for a transcript. */
+export async function runCommandStdout(command: string, args: string[]): Promise<string> {
+  const proc = Bun.spawn([command, ...args], { stdout: "pipe", stderr: "pipe" })
+  const [stdout, stderr] = await Promise.all([new Response(proc.stdout).text(), new Response(proc.stderr).text()])
+  const code = await proc.exited
+  if (code !== 0) throw new Error(`${command} exited ${code}: ${(stderr || stdout).slice(0, 200)}`)
+  return stdout
+}
+
+/**
+ * Windows dshow captures by exact device name — there is no "default" device.
+ * An empty selection resolves to the first enumerated capture device; every
+ * other platform keeps its native default handling (pulse "default",
+ * avfoundation ":0").
+ */
+export async function resolveCaptureMicrophone(
+  platform: NodeJS.Platform,
+  selected: string,
+  discover: () => Promise<Microphone[]> = () => discoverMicrophones(platform),
+): Promise<string> {
+  if (platform !== "win32" || selected) return selected
+  const discovered = await discover()
+  return discovered[0]?.id ?? ""
+}
+
 export async function which(name: string) {
   try {
     await runCommand(process.platform === "win32" ? "where" : "which", [name])
@@ -292,11 +349,12 @@ export async function downloadWhisperModel(dest: string, file = "ggml-base.en.bi
   }
 }
 
-/** Transcribe one WAV file with whisper-cli. Returns the transcript text. */
+/** Transcribe one WAV file with whisper-cli. Returns the transcript text (stdout only). */
 export async function transcribeFile(model: string, file: string, language: "en" | "de" = "en") {
-  const text = await runCommand("whisper-cli", whisperArgs(model, file, language))
+  const text = await runCommandStdout("whisper-cli", whisperArgs(model, file, language))
   return text.replace(/\s+/g, " ").trim()
 }
+
 /**
  * LocalAgreement (YODIA port): lock a transcript prefix once the last two
  * Whisper decodes agree on it; the disagreeing tail stays provisional. The

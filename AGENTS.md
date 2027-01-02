@@ -475,10 +475,17 @@ flow (Yodia `docs/LICENSE-ARCHITECTURE.md`); pushed-repo commit identity is
   dialog in dictation mode) with a clickable fix per failing check.
   Dictation needs ffmpeg, whisper-cli, and the `call.model` whisper file; no
   wake word is required. Whisper transcribes in the app language (`en`, or
-  `de` under GER; `whisperLanguage` in `packages/tui/src/call/engine.ts`), so
-  a GER session needs a multilingual whisper model, not a `.en` one.
+  `de` under GER; `whisperLanguage` in `packages/tui/src/call/engine.ts`) and
+  the model is language-aware (`defaultModelFile`: GER → multilingual
+  `ggml-base.bin`, EN → `ggml-base.en.bin` — an `.en`-only model cannot take
+  `-l de`), so GER dictates out of the box. Utterance/dictation buffers are
+  VAD-trimmed before transcription (`trimToSpeech` — whisper hallucinates over
+  silence tails); a no-speech buffer skips transcription. Windows dshow has no
+  "default" device — an empty mic selection resolves to the first enumerated
+  one (`resolveCaptureMicrophone`).
   Call state is in-memory only — off at every restart unless `call.persist`
-  re-arms a readiness-checked start. TTS reuses `voice.*`. No model or binary
+  re-arms a readiness-checked start (armed once per TUI lifetime — a later
+  config edit never silently restarts a stopped call). TTS reuses `voice.*`. No model or binary
   ships; the status check is click-only: `deps.ts` detects the OS and package
   manager (pacman/apt/dnf/zypper/apk/xbps, brew/port, scoop/winget/choco) and
   offers each missing dependency's exact install — privileged commands hand off

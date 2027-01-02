@@ -3,6 +3,8 @@ import {
   DICTATE_SILENCE_SECONDS,
   LocalAgreementTracker,
   captureArgs,
+  defaultModelFile,
+  defaultModelPath,
   evaluateCallReadiness,
   evaluateDictationReadiness,
   isSpeechFrame,
@@ -12,8 +14,11 @@ import {
   parseDshowDevices,
   parsePulseSources,
   pcmToWav,
+  resolveCaptureMicrophone,
   rms,
   shouldAutoSend,
+  trimToSpeech,
+  type Microphone,
 } from "../src/call/engine"
 
 test("normalizeWakeword trims and collapses whitespace", () => {
@@ -135,4 +140,37 @@ test("LocalAgreement commits only what two decodes agree on", () => {
   const extended = tracker.push("Hello world, this is a different tail that grows.")
   expect(extended.committed.startsWith(agreed.committed)).toBe(true)
   expect(extended.committed.length).toBeGreaterThanOrEqual(agreed.committed.length)
+})
+
+test("whisper model is language-aware: German gets the multilingual base", () => {
+  expect(defaultModelFile("ger")).toBe("ggml-base.bin")
+  expect(defaultModelFile("en")).toBe("ggml-base.en.bin")
+  expect(defaultModelFile(undefined)).toBe("ggml-base.en.bin")
+  expect(defaultModelPath("ger").endsWith("ggml-base.bin")).toBe(true)
+  expect(defaultModelPath().endsWith("ggml-base.en.bin")).toBe(true)
+})
+
+test("resolveCaptureMicrophone: Windows empty selection picks a real device; others pass through", async () => {
+  const devices: Microphone[] = [{ id: "Mic (Realtek)", name: "Mic (Realtek)" }]
+  expect(await resolveCaptureMicrophone("win32", "", async () => devices)).toBe("Mic (Realtek)")
+  expect(await resolveCaptureMicrophone("win32", "chosen", async () => devices)).toBe("chosen")
+  expect(await resolveCaptureMicrophone("linux", "", async () => devices)).toBe("")
+  expect(await resolveCaptureMicrophone("win32", "", async () => [])).toBe("")
+})
+
+test("trimToSpeech cuts silence leads/tails; no speech trims to empty", () => {
+  const frame = 3200
+  const quiet = new Int16Array(frame)
+  const loud = new Int16Array(frame).fill(8000)
+  const buffer = new Int16Array(frame * 4)
+  buffer.set(quiet, 0)
+  buffer.set(loud, frame)
+  buffer.set(loud, frame * 2)
+  buffer.set(quiet, frame * 3)
+  const trimmed = trimToSpeech(buffer, frame, 0)
+  expect(trimmed.length).toBe(frame * 2)
+  expect(trimToSpeech(quiet, frame, 0).length).toBe(0)
+  expect(trimToSpeech(new Int16Array(100), frame, 0).length).toBe(0)
+  const padded = trimToSpeech(buffer, frame, 160)
+  expect(padded.length).toBe(frame * 2 + 320)
 })

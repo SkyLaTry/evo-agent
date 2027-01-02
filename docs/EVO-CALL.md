@@ -31,10 +31,16 @@ auto-sent. A clickable `● CALL` badge above the composer stops the call.
 
 - Capture: `ffmpeg` PCM pipe — PulseAudio on Linux, AVFoundation on macOS,
   DirectShow on Windows (`captureArgs` in `packages/tui/src/call/engine.ts`).
-- Transcription: `whisper-cli` with a `ggml-base.en.bin` model, default
-  `~/.cache/evo/whisper/ggml-base.en.bin` (configurable via `call.model`).
-  The status check offers a one-click download from the whisper.cpp Hugging
-  Face mirror.
+  dshow captures by exact device name — an empty microphone selection resolves
+  to the first enumerated device (`resolveCaptureMicrophone`); pulse and
+  avfoundation keep their native defaults.
+- Transcription: `whisper-cli` with a language-aware model — `ggml-base.en.bin`
+  for English, the multilingual `ggml-base.bin` under GER (an `.en`-only model
+  cannot transcribe `-l de`) — default under `~/.cache/evo/whisper/`
+  (configurable via `call.model`). The setup download fetches the language's
+  model. Utterance and dictation buffers are VAD-trimmed before transcription:
+  whisper hallucinates ("you", "thank you") over silence tails, and a buffer
+  with no speech frame skips transcription entirely instead of delivering one.
 - TTS replies use the existing `voice` config (Edge/ElevenLabs/Voicebox);
   the `/call` submenu toggles it and reuses the `/voice` picker.
 

@@ -12,6 +12,7 @@ import { t } from "../i18n"
 import { DialogVoice } from "./dialog-voice"
 import { Spinner } from "./spinner"
 import {
+  defaultModelFile,
   defaultModelPath,
   discoverMicrophones,
   downloadWhisperModel,
@@ -223,7 +224,7 @@ export function CallStatus(props: { dictation?: boolean }) {
   const [readiness, setReadiness] = createSignal<Readiness | undefined>()
   const [manager, setManager] = createSignal<PackageManager | undefined>()
   const [busy, setBusy] = createSignal<string | undefined>()
-  const modelPath = () => config.data.call.model || defaultModelPath()
+  const modelPath = () => config.data.call.model || defaultModelPath(config.data.language)
   const check = async (): Promise<Readiness> => {
     if (!props.dictation) return call.check()
     const [ffmpeg, whisper] = await Promise.all([Bun.which("ffmpeg"), Bun.which("whisper-cli")])
@@ -302,7 +303,7 @@ export function CallStatus(props: { dictation?: boolean }) {
           run: () => {
             if (busy()) return
             setBusy("model")
-            void downloadWhisperModel(modelPath())
+            void downloadWhisperModel(modelPath(), defaultModelFile(config.data.language))
               .then(() => {
                 toast.show({ variant: "success", title: t(lang(), "call.title"), message: t(lang(), "call.modelDownloaded") })
                 recheck()

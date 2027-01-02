@@ -18,7 +18,9 @@ import {
   evaluateDictationReadiness,
   isSpeechFrame,
   pcmToWav,
+  resolveCaptureMicrophone,
   transcribeFile,
+  trimToSpeech,
   which,
   whisperLanguage,
 } from "../call/engine"
@@ -75,7 +77,7 @@ export function DictateProvider(props: ParentProps) {
   } | undefined
   let finalized = false
 
-  const modelPath = () => config.data.call.model || defaultModelPath()
+  const modelPath = () => config.data.call.model || defaultModelPath(config.data.language)
 
   const check = async () => {
     const [ffmpeg, whisper] = await Promise.all([which("ffmpeg"), which("whisper-cli")])
@@ -94,11 +96,14 @@ export function DictateProvider(props: ParentProps) {
     current.inserted += text
   }
 
-  /** Transcribe one copy of the pending audio. */
+  /** Transcribe one copy of the pending audio (trimmed to speech — whisper
+   * hallucinates over the silence tail otherwise). */
   const transcribePending = async (samples: Int16Array) => {
+    const speech = trimToSpeech(samples)
+    if (speech.length === 0) return ""
     const file = join(tmpdir(), `evo-dictate-${Date.now()}-${++tempCounter}.wav`)
     try {
-      await Bun.write(file, pcmToWav(samples))
+      await Bun.write(file, pcmToWav(speech))
       return await transcribeFile(modelPath(), file, whisperLanguage(config.data.language))
     } finally {
       await unlink(file).catch(() => {})
@@ -166,7 +171,8 @@ export function DictateProvider(props: ParentProps) {
   }
 
   const record = async () => {
-    const proc = Bun.spawn(["ffmpeg", ...captureArgs(process.platform, config.data.call.microphone)], {
+    const microphone = await resolveCaptureMicrophone(process.platform, config.data.call.microphone)
+    const proc = Bun.spawn(["ffmpeg", ...captureArgs(process.platform, microphone)], {
       stdout: "pipe",
       stderr: "pipe",
     })

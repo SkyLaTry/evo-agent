@@ -2,6 +2,25 @@
 
 Release notes for EVO (Yodia's default agent engine), newest first.
 
+## v2.6.13 — 2027-01-02
+
+### Fixed
+
+- **Voice call (`/call`) and dictation — German**: the whisper model is now language-aware. German used to download the English-only model and then transcribe with `-l de` (garbage); it now fetches the multilingual `ggml-base.bin` automatically (English keeps the smaller `ggml-base.en.bin`). Verified end-to-end with the real whisper-cli.
+- **Voice call — silence hallucinations**: whisper invents words ("you", "thank you") over silence — a silent tail after a wake word could auto-send that garbage, and dictation could insert it. Utterance and dictation buffers are now VAD-trimmed before transcription; a buffer with no speech skips transcription entirely. Transcription also reads stdout only, so whisper's log lines can never masquerade as a transcript.
+- **Voice call — Windows**: DirectShow has no "default" device; an unset microphone selection now resolves to the first enumerated capture device instead of failing.
+- **Voice call — persist**: a persisted call no longer silently restarts a second after you stop it and edit any call setting; the re-arm happens once per TUI start, as documented.
+- **CLI**: the "who holds your port" diagnostic uses `ss` (netlink, ~23 ms) with an `lsof` fallback, so the named holder survives busy hosts instead of degrading to "another process".
+
+## v2.6.12 — 2027-01-01
+
+### Fixed
+
+- **Serve self-spawn**: `evo serve` self-spawns under the versioned bun and uses evo-namespaced test paths (no cross-contamination with other installs).
+- **Dependencies / security**: resolved the open security alerts (ws 8.23.4, vite 8.2.6); adapted to rusqlite 0.44's `ToSql` rewrite; dependabot batches merged (rusqlite, zstd, cli-rs).
+- **cli-rs**: opentui v0.9.19 sha256 rows added; the config dir points at it.
+- Docs: clarified Yodia Smart Router standalone binaries vs source-build installers.
+
 ## v2.6.11 — 2027-01-01
 
 ### Highlights
